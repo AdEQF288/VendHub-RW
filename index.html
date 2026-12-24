@@ -3,49 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VendHub | Autonomous Marketplaces</title>
-<meta name="description" content="VendHub คือมาร์เก็ตเพลซที่ขายของแทนคุณผ่านตู้อัตโนมัติ ไม่ต้องเฝ้าร้าน ไม่ต้องเช่าที่แพง เริ่มจากทดลองขายจนถึงขายระยะยาว">
+<title>VendHub | เช่าช่องขายในตู้อัตโนมัติ</title>
+<meta name="description" content="เช่าช่องในตู้ขายของอัตโนมัติเป็นรายเดือน ไม่ต้องเฝ้าร้าน ไม่ต้องจ้างพนักงาน และไม่ต้องเช่าที่ราคาแพง">
+<meta name="theme-color" content="#fcee0a">
+<meta property="og:title" content="VendHub | เช่าช่องขายในตู้อัตโนมัติ">
+<meta property="og:description" content="เช่าช่องในตู้ขายของอัตโนมัติเป็นรายเดือน ไม่ต้องเฝ้าร้าน">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adeqf288.github.io/VendHub-RW/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fcee0a' d='M0 0h32v24l-8 8H0z'/%3E%3Cpath d='M6 7h5l5 13 5-13h5l-8 19h-4z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --yellow:#fcee0a; --black:#000; --steel:#17171f; --line:#3a3a48;
+  --yellow:#fcee0a; --black:#000; --steel:#17171f; --cell:#04262e;
   --cyan:#02d7f2; --red:#ff1f4b; --white:#f4f4f8; --mute:#b4b4c4;
   --display:"Chakra Petch","Noto Sans Thai",Tahoma,sans-serif;
   --body:"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif;
-  --cut:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);
 }
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
+html{scroll-behavior:smooth}
 body{background:var(--black);color:var(--white);font:400 1.0625rem/1.7 var(--body);overflow-x:hidden}
-h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.25;text-wrap:balance}
-h2{font-size:clamp(1.9rem,4.4vw,3.25rem)}
-a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.35;text-wrap:balance}
+h2{font-size:clamp(1.9rem,3.8vw,3rem)}
+a{color:inherit;text-underline-offset:5px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 .wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:20px;top:-80px;z-index:9;background:var(--black);color:var(--white);padding:12px 18px}
+.skip:focus{top:12px}
+/* Every section owns one desktop screen */
+.screenful{min-height:100svh;display:grid;align-content:center;padding:72px 0}
+.sub{max-width:38em;margin-top:10px}
 .btn{display:inline-block;border:0;padding:13px 30px 13px 22px;font:700 1.0625rem/1.4 var(--display);text-decoration:none;
-  background:var(--black);color:var(--yellow);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
-.btn:hover{background:var(--red);color:var(--black)}
+  background:var(--black);color:var(--yellow);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);transition:padding .15s}
+.btn:hover{background:var(--red);color:var(--black);padding-right:38px}
+.btn:active{transform:translateY(2px)}
 /* clip-path hides outer outlines, so clipped controls draw focus inside */
 .btn:focus-visible{outline-offset:-6px;outline-color:currentColor}
 
 /* Hero */
-.hero{background:var(--yellow);color:var(--black);padding-bottom:110px;
-  clip-path:polygon(0 0,100% 0,100% calc(100% - 64px),62% calc(100% - 64px),calc(62% - 64px) 100%,0 100%)}
+.hero{background:var(--yellow);color:var(--black);min-height:100svh;display:flex;flex-direction:column;padding-bottom:88px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 52px),62% calc(100% - 52px),calc(62% - 52px) 100%,0 100%)}
 .hero :focus-visible{outline-color:var(--black)}
 .hero .machine :focus-visible{outline-color:var(--cyan)}
 .hero .btn:focus-visible{outline-color:currentColor}
-nav{display:flex;align-items:center;gap:28px;padding:22px 0;font-weight:600}
-nav a{text-decoration:none}
-nav a:not(.logo):hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
-.logo{font:700 1.6rem/1 var(--display);margin-right:auto}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:56px;align-items:center;padding-top:28px}
-h1{font-size:clamp(2.7rem,6.2vw,5.1rem);line-height:1.38}
+nav{display:flex;align-items:center;gap:28px;padding:14px 0;font-weight:600}
+nav a{text-decoration:none;padding:8px 0}
+nav a:not(.logo):hover{text-decoration:underline;text-decoration-thickness:3px}
+.logo{font:700 1.6rem/1.2 var(--display);margin-right:auto}
+.hero-grid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:56px;align-items:center}
+h1{font-size:clamp(2.6rem,6vw,5.2rem);line-height:1.38}
 h1 span{display:block}
-.kind{font:700 1.25rem/1.4 var(--display);margin-top:18px}
-.lead{max-width:34em;margin:10px 0 30px}
+.hero .sub{margin:14px 0 28px}
+.from{margin-top:16px;font-weight:600}
 @keyframes glitch{
   0%{clip-path:inset(0 0 72% 0);transform:translateX(-18px);text-shadow:7px 0 var(--red),-7px 0 var(--cyan)}
   25%{clip-path:inset(38% 0 22% 0);transform:translateX(14px);text-shadow:-9px 0 var(--red),9px 0 var(--cyan)}
@@ -58,110 +69,123 @@ h1{animation:glitch .55s steps(1) 1}
 /* Vending machine */
 .machine{background:var(--black);color:var(--white);padding:18px;
   clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
-.sign{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 6px 14px 22px;font-family:var(--display)}
+.sign{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 6px 12px 22px;font-family:var(--display)}
 .sign strong{font-size:1.35rem;color:var(--yellow)}
-.sign span{font-size:.9rem;color:var(--mute)}
-.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--cyan);padding:3px}
-.slot{position:relative;min-width:0;border:0;background:#04262e;padding:12px 6px 8px;display:grid;justify-items:center;gap:4px;font-family:var(--display);line-height:1.35}
-.slot svg{width:52px;height:64px}
+.sign span{font-size:.95rem;color:var(--mute)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--cyan);padding:3px;min-height:240px}
+.slot{min-width:0;border:0;background:var(--cell);padding:12px 6px 8px;display:grid;justify-items:center;gap:4px;font-family:var(--display);line-height:1.35}
+.slot svg,.empty{width:52px;height:64px;transition:transform .15s}
 .slot b{font-size:1rem}
-.slot small{font-size:.8rem;color:#a9dce4}
-.slot:hover:not(:disabled){background:#07414e}
+.slot small{font-size:.875rem;color:#a9dce4}
+.slot:hover{background:#07414e}
+.slot:hover svg{transform:translateY(-3px)}
 .slot[aria-pressed=true]{background:var(--yellow);color:var(--black)}
 .slot[aria-pressed=true] small{color:var(--black)}
-.slot:focus-visible{outline-offset:-5px}
+.slot:focus-visible{outline-offset:-6px}
 .slot[aria-pressed=true]:focus-visible{outline-color:var(--black)!important}
-.slot:disabled{cursor:not-allowed}
 .slot[data-status=error]{background:repeating-linear-gradient(-45deg,#2b0610 0 10px,#160308 10px 20px)}
 .slot[data-status=error] small{color:#ff9fb1}
-.slot .vacant{width:52px;height:64px;border:2px dashed var(--cyan);display:grid;place-items:center;font-size:1.7rem;color:var(--cyan)}
-.slot[aria-pressed=true] .vacant{border-color:var(--black);color:var(--black)}
+.slot[data-status=error] .empty{color:#ff9fb1;border-color:var(--red)}
+.empty{border:2px dashed var(--cyan);display:grid;place-items:center;font-size:1.7rem;color:var(--cyan)}
+.slot[aria-pressed=true] .empty{border-color:var(--black);color:var(--black)}
 .console{display:grid;grid-template-columns:1fr 148px;gap:12px;margin-top:12px}
-.screen{background:var(--steel);padding:14px 16px;min-height:158px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.screen:focus{outline:0}
+.screen{background:var(--steel);padding:14px 16px;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.screen:focus-visible{outline-offset:-4px}
 .screen h3{font-size:1.1rem}
-.screen p{font-size:.95rem;line-height:1.55;color:var(--mute)}
-.screen .btn{margin-top:auto;background:var(--yellow);color:var(--black);padding:9px 24px 9px 16px;font-size:1rem}
+.screen p{font-size:1rem;line-height:1.55;color:var(--mute)}
+.screen .btn{margin-top:auto;background:var(--yellow);color:var(--black);font-size:1rem;padding-block:11px}
 .screen .btn:hover{background:var(--cyan)}
-.system{border-left:4px solid var(--cyan);padding-left:10px}
-.screen .system{color:var(--white)}
-.tray{background:var(--steel);border-top:6px solid var(--line);display:grid;place-items:center;align-content:end;overflow:hidden;padding:6px 6px 8px;font-size:.8rem;color:var(--mute);text-align:center}
-.tray svg{width:66px;height:82px}
+.screen .system{color:var(--white);border-left:4px solid var(--cyan);padding-left:10px}
+.tray{background:var(--steel);border-top:6px solid #3a3a48;display:grid;place-items:center;align-content:end;overflow:hidden;padding:6px 6px 8px;font-size:.875rem;color:var(--mute);text-align:center}
+.tray svg{width:62px;height:76px;animation:drop .6s cubic-bezier(.5,0,.8,.6)}
 @keyframes drop{0%{transform:translateY(-170px) rotate(-16deg)}65%{transform:translateY(0) rotate(5deg)}80%{transform:translateY(-14px)}100%{transform:none}}
-.tray svg{animation:drop .6s cubic-bezier(.5,0,.8,.6)}
-.owner{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:12px 30px 0 4px;font-size:.95rem;color:var(--mute)}
-.owner strong{color:var(--yellow);font-family:var(--display);font-size:1.1rem}
+.owner{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px;padding:10px 30px 0 4px;color:var(--mute);font-size:1rem}
+.owner strong{color:var(--yellow);font-family:var(--display)}
 
-/* Steps */
-.steps{padding:110px 0 120px}
-.steps-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
-.steps-intro p{color:var(--mute);margin-top:18px;max-width:32em}
-ol{list-style:none;padding:0;counter-reset:s}
-ol li{counter-increment:s;display:grid;grid-template-columns:84px 1fr;padding:26px 0;border-top:2px solid var(--red)}
-ol li::before{content:counter(s);font:700 3.4rem/1 var(--display);color:var(--red)}
-ol h3{font-size:1.4rem}
-ol p{color:var(--mute);max-width:36em}
+/* Steps: the same slot, three moments */
+.steps ol{list-style:none;padding:3px;margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--cyan)}
+.steps li{background:var(--black);display:flex;flex-direction:column}
+.stage{background:var(--cell);height:250px;display:flex;align-items:center;justify-content:center;gap:22px;font:700 1.9rem/1.3 var(--display)}
+.stage svg{width:112px;height:138px}
+.stage .empty{width:112px;height:138px;font-size:3rem}
+.stage small{display:block;font:400 1rem/1.5 var(--body);color:#a9dce4}
+.steps li.sold .stage{background:var(--yellow);color:var(--black)}
+.steps li.sold small{color:var(--black)}
+.steps li.sold .empty{border-color:var(--black);color:var(--black)}
+.steps li>div:last-child{padding:22px 24px 28px}
+.steps h3{font-size:1.35rem}
+.steps p{color:var(--mute)}
 
-/* Plans + calculator */
-.plans{background:var(--steel);padding:100px 0 120px}
-.plans-head p{color:var(--mute);max-width:40em;margin-top:12px}
-fieldset{border:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:40px 0 14px;min-width:0}
-.plan{position:relative;background:var(--black);padding:26px 24px 30px;clip-path:var(--cut);cursor:pointer;display:flex;flex-direction:column;gap:6px}
+/* Plans: price sits next to the share of the machine you rent */
+.plans{background:var(--steel)}
+.plans .sub{color:var(--mute)}
+fieldset{border:0;padding:0;min-width:0;margin:40px 0 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.plan{position:relative;display:grid;grid-template-columns:190px 1.2fr 1fr 1.2fr;align-items:center;gap:28px;background:var(--black);padding:20px 28px;cursor:pointer}
 .plan input{position:absolute;opacity:0}
-.plan:hover{background:#23232e}
+.plan:hover{background:#26262f}
 .plan:has(:checked){background:var(--yellow);color:var(--black)}
 .plan:has(:focus-visible){outline:3px solid var(--cyan);outline-offset:-7px}
 .plan:has(:checked):has(:focus-visible){outline-color:var(--black)}
-.plan-name{font:700 1.35rem/1.4 var(--display)}
-.plan-price{font:700 2.5rem/1.2 var(--display)}
-.plan-price small{font-size:1rem}
-.plan-pick{margin-top:14px;font-weight:600}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.map i{height:34px;border:2px solid #565668}
+.map i.on{background:var(--cyan);border-color:var(--cyan)}
+.plan:has(:checked) .map i{border-color:var(--black)}
+.plan:has(:checked) .map i.on{background:var(--black)}
+.plan-name{font:700 1.5rem/1.35 var(--display)}
+.plan-price{font:700 2.1rem/1.2 var(--display)}
+.plan-price small{font:400 1rem/1.5 var(--body);display:block}
+.plan-pick{justify-self:end;font-weight:600}
 .plan-pick::before{content:"เลือกแพ็กเกจนี้"}
 .plan:has(:checked) .plan-pick::before{content:"เลือกอยู่"}
-.calc{display:grid;grid-template-columns:1fr 1fr;background:var(--black);clip-path:var(--cut)}
-.calc-in{padding:34px 32px 38px}
-.calc-in h3{font-size:1.5rem;margin-bottom:22px}
-.row{display:flex;justify-content:space-between;gap:16px;font-weight:600}
-.row output{font-family:var(--display)}
-input[type=range]{width:100%;height:32px;margin-bottom:18px;accent-color:var(--yellow);cursor:pointer}
-.calc-out{background:var(--cyan);color:var(--black);padding:34px 44px 38px 32px;display:flex;flex-direction:column;justify-content:center}
-.calc-out.over{background:var(--red)}
-.calc-out strong{font:700 clamp(2.8rem,6vw,4.8rem)/1.15 var(--display)}
-.calc-out p{font-weight:600}
-.note{color:var(--mute);font-size:.95rem;margin-top:16px}
+.plans .btn{background:var(--cyan);color:var(--black)}
+.plans .btn:hover{background:var(--yellow)}
 
-/* Closing */
-.close{background:var(--red);color:var(--black);padding:84px 0}
-.close .wrap{display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap}
-.close h2{max-width:15em}
-.close .btn{color:var(--white)}
-.close .btn:hover{background:var(--yellow);color:var(--black)}
-footer{padding:30px 0 40px;color:var(--mute);font-size:.95rem}
+/* Compare */
+.compare{background:var(--cyan);color:var(--black)}
+.compare :focus-visible{outline-color:var(--black)}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px;margin:32px 0 28px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-weight:600}
+.row label::before{content:"";display:inline-block;width:16px;height:16px;margin-right:10px;border:3px solid #000;background:var(--c);vertical-align:-2px}
+.row output{font:700 1.35rem/1.4 var(--display)}
+input[type=range]{width:100%;height:44px;accent-color:#000;cursor:pointer}
+.bar{margin-bottom:18px}
+.bar p{display:flex;justify-content:space-between;font-weight:600}
+.track{display:flex;height:68px}
+.track span{width:0;background:var(--c);box-shadow:inset 0 0 0 3px #000;transition:width .25s}
+.answer{font:700 clamp(1.7rem,3.8vw,3rem)/1.35 var(--display);margin-top:20px}
+.note{margin:10px 0 24px;max-width:46em}
+footer{padding:32px 0 40px;color:var(--mute)}
 
 @media(max-width:940px){
-  .hero-grid,.steps-grid,.calc{grid-template-columns:minmax(0,1fr)}
-  .hero-grid{gap:40px;padding-top:12px}
-  .steps-grid{gap:40px}
-  fieldset{grid-template-columns:1fr}
+  .screenful{min-height:0}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:12px}
+  .steps ol{grid-template-columns:1fr}
+  .stage{height:200px}
+  .plan{grid-template-columns:1fr auto;gap:12px 20px;padding:20px}
+  .map,.plan-pick{grid-column:1/-1;justify-self:stretch}
+  .plan-name{white-space:nowrap}
+  .map i{height:26px}
 }
 @media(max-width:560px){
   nav{gap:18px} nav .opt{display:none}
   .machine{padding:12px}
   .slot{padding-inline:2px}
-  .slot svg,.slot .vacant{width:42px;height:52px}
-  .slot small{font-size:.75rem}
+  .slot svg,.slot .empty{width:42px;height:52px}
   .console{grid-template-columns:1fr 96px;gap:8px}
   .screen{min-height:190px;padding:12px}
-  .steps,.plans{padding:76px 0 84px}
-  ol li{grid-template-columns:58px 1fr}
-  .calc-in,.calc-out{padding-inline:22px}
+  .inputs{grid-template-columns:1fr}
+  .btn{display:block;text-align:center}
+  .plan{gap:12px;padding:18px 14px}
+  .plan-name{font-size:1.3rem}
+  .plan-price{font-size:1.8rem}
 }
 @media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto} h1,.tray svg{animation:none}
+  html{scroll-behavior:auto} *,*::before{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="cola" viewBox="0 0 52 64"><path fill="#ff1f4b" d="M12 8h28l4 6v40l-4 6H12l-4-6V14z"/><path fill="#d5d8e2" d="M12 4h28v5H12zM11 58h30v4H11z"/><path fill="#fcee0a" d="M8 40 44 20v12L8 52z"/><path fill="#fff" opacity=".35" d="M13 14h5v40h-5z"/></symbol>
@@ -172,123 +196,117 @@ footer{padding:30px 0 40px;color:var(--mute);font-size:.95rem}
 </svg>
 
 <header class="hero">
-  <div class="wrap">
-    <nav aria-label="เมนูหลัก">
-      <a class="logo" href="#top" id="top">VendHub</a>
-      <a class="opt" href="#how">วิธีเริ่มขาย</a>
-      <a href="#plans">แพ็กเกจ</a>
-    </nav>
-    <div class="hero-grid">
-      <div>
-        <h1><span>ให้ตู้ขาย</span><span>คุณไม่ต้องเฝ้า</span></h1>
-        <p class="kind">Autonomous Marketplaces</p>
-        <p class="lead">มาร์เก็ตเพลซที่เป็นตัวกลางขายของให้คุณโดยอัตโนมัติ คุณได้เวลาคืน ไม่ต้องจ้างคนเฝ้า และไม่ต้องเช่าหน้าร้านในทำเลราคาแพง</p>
-        <a class="btn" href="#plans">เช่าช่องขาย</a>
-      </div>
-
-      <section class="machine" aria-label="ตู้ VendHub จำลอง ลองกดซื้อได้">
-        <div class="sign"><strong>VendHub</strong><span>ตู้จำลอง ลองกดซื้อได้เลย</span></div>
-        <div class="slots" id="slots"></div>
-        <div class="console">
-          <div class="screen" id="screen" aria-live="polite" tabindex="-1"></div>
-          <div class="tray" id="tray">ช่องรับสินค้า</div>
-        </div>
-        <div class="owner"><span>เจ้าของสินค้าได้รับ <strong id="earned">฿0</strong></span><span id="sold">ยังไม่มีรายการขาย</span></div>
-      </section>
+  <nav class="wrap" aria-label="เมนูหลัก">
+    <a class="logo" href="./">VendHub</a>
+    <a class="opt" href="#how">วิธีเริ่มขาย</a>
+    <a href="#plans">แพ็กเกจ</a>
+    <a class="opt" href="#compare">เทียบค่าใช้จ่าย</a>
+  </nav>
+  <div class="wrap hero-grid">
+    <div>
+      <h1><span>เช่าช่องขาย</span><span>ในตู้อัตโนมัติ</span></h1>
+      <p class="sub">VendHub เป็น Autonomous Marketplace ที่ขายของแทนคุณ ลูกค้าเลือก จ่าย และรับของที่ตู้ได้เอง คุณไม่ต้องเฝ้าร้าน จ้างพนักงาน หรือเช่าที่ราคาแพง</p>
+      <a class="btn" href="#plans">เช่าช่องขาย</a>
+      <p class="from" id="from"></p>
     </div>
+    <section class="machine" aria-label="ตู้ VendHub จำลอง">
+      <div class="sign"><strong>VendHub</strong><span>ตู้จำลอง ลองกดซื้อได้เลย</span></div>
+      <div class="slots" id="slots"></div>
+      <div class="console">
+        <div class="screen" id="screen" aria-live="polite" tabindex="-1"><noscript>เปิด JavaScript เพื่อลองใช้ตู้จำลอง</noscript></div>
+        <div class="tray" id="tray">ช่องรับสินค้า</div>
+      </div>
+      <div class="owner"><span>เจ้าของสินค้าได้รับ <strong id="earned">฿0</strong></span><span id="sold">ยังไม่มีรายการขาย</span></div>
+    </section>
   </div>
 </header>
 
-<main>
-  <section class="steps" id="how">
-    <div class="wrap steps-grid">
-      <div class="steps-intro">
-        <h2>เติมของเสร็จ ที่เหลือตู้จัดการ</h2>
-        <p>ลูกค้าเลือกของ จ่ายเงิน และรับสินค้าที่ตู้ได้เอง คุณจึงไม่ต้องอยู่หน้าร้านเพื่อปิดการขายแต่ละครั้ง</p>
-      </div>
+<main id="main">
+  <section class="screenful steps" id="how">
+    <div class="wrap">
+      <h2>จากช่องว่างถึงยอดขายแรก</h2>
       <ol>
-        <li><div><h3>เลือกช่อง</h3><p>เลือกจำนวนช่องให้พอดีกับสินค้า เริ่มจากช่องเดียวเพื่อทดลองตลาดก่อนก็ได้</p></div></li>
-        <li><div><h3>ตั้งราคาและเติมของ</h3><p>กำหนดราคาเอง แล้วนำสินค้ามาใส่ในช่องของคุณ</p></div></li>
-        <li><div><h3>ดูยอดขาย แล้วค่อยขยาย</h3><p>ถ้าขายดีก็เพิ่มช่องหรือเปลี่ยนเป็นแพ็กเกจระยะยาว ถ้ายังไม่ใช่ก็เปลี่ยนสินค้าแล้วลองใหม่</p></div></li>
+        <li><div class="stage"><span class="empty" aria-hidden="true">+</span></div>
+          <div><h3>เลือกช่องว่าง</h3><p>เริ่มจากช่องเดียวเพื่อทดลองตลาดได้</p></div></li>
+        <li><div class="stage" id="stageStock"></div>
+          <div><h3>ตั้งราคาและเติมของ</h3><p>กำหนดราคาเอง แล้วนำสินค้ามาใส่ในช่อง</p></div></li>
+        <li class="sold"><div class="stage" id="stageSold"></div>
+          <div><h3>รับยอดขายจากตู้</h3><p>ขายดีก็เพิ่มช่อง ยังไม่ใช่ก็เปลี่ยนสินค้าแล้วลองใหม่</p></div></li>
       </ol>
     </div>
   </section>
 
-  <section class="plans" id="plans">
+  <section class="screenful plans" id="plans">
     <div class="wrap">
-      <div class="plans-head">
-        <h2>จ่ายรายเดือน แทนค่าเช่าร้านทั้งร้าน</h2>
-        <p>เลือกแพ็กเกจ แล้วใส่ค่าใช้จ่ายหน้าร้านของคุณเพื่อดูส่วนต่าง</p>
-      </div>
-      <form id="calc">
-        <fieldset aria-label="แพ็กเกจ" id="planList"></fieldset>
-        <div class="calc">
-          <div class="calc-in">
-            <h3>ค่าใช้จ่ายหน้าร้านต่อเดือน</h3>
-            <div class="row"><label for="rent">ค่าเช่าที่</label><output for="rent" id="rentOut"></output></div>
-            <input type="range" id="rent" min="0" max="60000" step="500" value="15000">
-            <div class="row"><label for="wage">ค่าจ้างพนักงาน</label><output for="wage" id="wageOut"></output></div>
-            <input type="range" id="wage" min="0" max="60000" step="500" value="12000">
-          </div>
-          <div class="calc-out" id="result" aria-live="polite"><p id="resLabel"></p><strong id="resValue"></strong><p id="resPlan"></p></div>
-        </div>
-      </form>
-      <p class="note">ราคาแพ็กเกจและค่าเริ่มต้นเป็นตัวเลขตัวอย่างสำหรับคอนเซปต์นี้ ผลลัพธ์ยังไม่รวมต้นทุนสินค้าและค่าเดินทางไปเติมของ</p>
+      <h2>แพ็กเกจเช่าช่องรายเดือน</h2>
+      <p class="sub">ช่องที่ระบายสีคือจำนวนช่องที่คุณได้ ราคาทั้งหมดเป็นตัวอย่างสำหรับคอนเซปต์นี้</p>
+      <fieldset id="planList" aria-label="แพ็กเกจ"></fieldset>
+      <a class="btn" href="#compare">เทียบกับค่าหน้าร้าน</a>
     </div>
   </section>
 
-  <section class="close">
-    <div class="wrap"><h2>เริ่มจากช่องเดียว แล้วดูว่าของคุณขายได้ไหม</h2><button class="btn" id="trial" type="button">เลือกแพ็กเกจทดลอง</button></div>
+  <section class="screenful compare" id="compare">
+    <div class="wrap">
+      <h2>ค่าหน้าร้านเทียบกับ VendHub</h2>
+      <div class="inputs">
+        <div><div class="row"><label for="rent" style="--c:var(--white)">ค่าเช่าที่ต่อเดือน</label><output for="rent" id="rentOut"></output></div>
+          <input type="range" id="rent" min="0" max="60000" step="500"></div>
+        <div><div class="row"><label for="wage" style="--c:var(--red)">ค่าจ้างพนักงานต่อเดือน</label><output for="wage" id="wageOut"></output></div>
+          <input type="range" id="wage" min="0" max="60000" step="500"></div>
+      </div>
+      <div class="bar"><p><span>หน้าร้าน</span><span id="shopSum"></span></p><div class="track" aria-hidden="true"><span id="rentBar" style="--c:var(--white)"></span><span id="wageBar" style="--c:var(--red)"></span></div></div>
+      <div class="bar"><p><span id="planLabel"></span><span id="planSum"></span></p><div class="track" aria-hidden="true"><span id="planBar" style="--c:var(--yellow)"></span></div></div>
+      <p class="answer" id="answer" aria-live="polite"></p>
+      <p class="note">ยังไม่รวมต้นทุนสินค้าและค่าเดินทางไปเติมของ</p>
+      <a class="btn" href="#plans">เปลี่ยนแพ็กเกจ</a>
+    </div>
   </section>
 </main>
 <footer><div class="wrap">VendHub เป็นงานคอนเซปต์ ได้แรงบันดาลใจด้านภาพจาก Cyberpunk 2077 และไม่มีความเกี่ยวข้องกับ CD PROJEKT RED</div></footer>
 
-<script>
-// ข้อมูลตัวอย่าง: แทนที่ด้วยข้อมูลจากตู้จริงเมื่อเชื่อมต่อ API
-const slots = [
-  {slot_id:'A1', name:'ซินธ์โคล่า',     icon:'cola',   status:'available', price:35,  stock_count:6},
-  {slot_id:'A2', name:'ราเมนนีออน',     icon:'ramen',  status:'available', price:59,  stock_count:4},
-  {slot_id:'A3', status:'vacant'},
-  {slot_id:'A4', name:'แบตสำรอง',      icon:'power',  status:'available', price:490, stock_count:2},
-  {slot_id:'B1', name:'แว่นไนต์ไรเดอร์', icon:'shades', status:'available', price:290, stock_count:1},
-  {slot_id:'B2', status:'error'},
-  {slot_id:'B3', name:'พวงกุญแจชิป',   icon:'chip',   status:'available', price:120, stock_count:5},
-  {slot_id:'B4', status:'vacant'},
-];
-const plans = [
-  {id:'trial', name:'ทดลองขาย', price:490,  slots:1,  term:'ยกเลิกได้ทุกเดือน'},
-  {id:'grow',  name:'ขายจริงจัง', price:1490, slots:4,  term:'ยกเลิกได้ทุกเดือน'},
-  {id:'long',  name:'ขายระยะยาว', price:2990, slots:12, term:'สัญญา 12 เดือน'},
-];
+<script type="module">
 const $ = id => document.getElementById(id);
 const baht = n => '฿' + n.toLocaleString('th-TH');
-const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const icon = id => `<svg aria-hidden="true"><use href="#${esc(id)}"/></svg>`;
+const empty = mark => `<span class="empty" aria-hidden="true">${mark}</span>`;
+const show = (title, text, action = '') => { $('screen').innerHTML = `<h3>${esc(title)}</h3>${text}${action}`; };
+
+let data;
+try {
+  const res = await fetch('data/vendhub.json');
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  data = await res.json();
+} catch (err) {
+  show('โหลดข้อมูลตู้ไม่ได้', location.protocol === 'file:'
+    ? '<p>เบราว์เซอร์ไม่ให้อ่าน data/vendhub.json จากไฟล์โดยตรง เปิดผ่านเว็บเซิร์ฟเวอร์ตามวิธีใน README</p>'
+    : '<p>ตรวจว่า data/vendhub.json มีอยู่และเขียนถูกรูปแบบ JSON แล้วรีเฟรชหน้า</p>');
+  throw err;
+}
+const {slots, plans} = data;
 
 let selected = null, paying = false, earned = 0, sold = 0;
 
 function slotButton(s) {
-  const view = {
+  const [picture, label, detail] = {
     available: () => [icon(s.icon), baht(s.price), `เหลือ ${s.stock_count}`],
-    sold_out:  () => ['<span class="vacant" aria-hidden="true">0</span>', s.slot_id, 'หมด'],
-    vacant:    () => ['<span class="vacant" aria-hidden="true">+</span>', s.slot_id, 'ให้เช่า'],
-    error:     () => ['<span class="vacant" aria-hidden="true" style="color:#ff9fb1;border-color:#ff1f4b">!</span>', s.slot_id, 'ปิดซ่อม'],
+    sold_out:  () => [empty(0), s.slot_id, 'หมด'],
+    vacant:    () => [empty('+'), s.slot_id, 'ให้เช่า'],
+    error:     () => [empty('!'), s.slot_id, 'ปิดซ่อม'],
   }[s.status]();
-  return `<button type="button" class="slot" data-id="${s.slot_id}" data-status="${s.status}" aria-pressed="${s === selected}"
-    aria-label="ช่อง ${s.slot_id} ${s.name || ''} ${view[1] === s.slot_id ? '' : view[1]} ${view[2]}" ${paying ? 'aria-disabled="true"' : ''}>
-    ${view[0]}<b>${view[1]}</b><small>${view[2]}</small></button>`;
+  return `<button type="button" class="slot" data-id="${esc(s.slot_id)}" data-status="${s.status}" aria-pressed="${s === selected}"
+    aria-label="ช่อง ${esc(s.slot_id)} ${esc(s.name || '')} ${s.status === 'available' ? label : ''} ${detail}" ${paying ? 'aria-disabled="true"' : ''}>
+    ${picture}<b>${esc(label)}</b><small>${detail}</small></button>`;
 }
 function renderSlots() {
   const focused = document.activeElement?.dataset?.id;
   $('slots').innerHTML = slots.map(slotButton).join('');
-  if (focused) $('slots').querySelector(`[data-id="${focused}"]`).focus();
-}
-function show(title, text, action = '') {
-  $('screen').innerHTML = `<h3>${title}</h3>${text}${action}`;
+  if (focused) [...$('slots').children].find(b => b.dataset.id === focused)?.focus();
 }
 function select(s) {
   selected = s;
   renderSlots();
-  if (s.status === 'available') show(s.name, `<p>ช่อง ${s.slot_id} ราคา ${baht(s.price)}</p>`, `<button type="button" class="btn" id="buy">ซื้อ ${baht(s.price)}</button>`);
+  if (s.status === 'available') show(s.name, `<p>ช่อง ${esc(s.slot_id)} ราคา ${baht(s.price)}</p>`, `<button type="button" class="btn" id="buy">ซื้อ ${baht(s.price)}</button>`);
   else if (s.status === 'vacant') show(`ช่อง ${s.slot_id} ว่าง`, '<p>เช่าช่องนี้เพื่อวางขายสินค้าของคุณ</p>', '<a class="btn" href="#plans">ดูแพ็กเกจ</a>');
   else if (s.status === 'sold_out') show(`${s.name} หมดแล้ว`, '<p>เลือกสินค้าช่องอื่น หรือรอเจ้าของมาเติมของ</p>');
   else show(`ช่อง ${s.slot_id} ปิดซ่อม`, '<p>เลือกสินค้าช่องอื่นได้ตามปกติ</p>');
@@ -297,7 +315,7 @@ function buy(s) {
   if (paying) return;
   paying = true;
   renderSlots();
-  show('รอชำระเงิน', `<p>${s.name} ${baht(s.price)}</p><p class="system">ระบบ PromptPay (จำลอง): กำลังตรวจสอบยอด</p>`);
+  show('รอชำระเงิน', `<p>${esc(s.name)} ${baht(s.price)}</p><p class="system">ระบบ PromptPay (จำลอง): กำลังตรวจสอบยอด</p>`);
   $('screen').focus();
   setTimeout(() => {
     paying = false;
@@ -308,9 +326,9 @@ function buy(s) {
     renderSlots();
     // สถานะการจ่ายเงินต้องมาจากระบบ PromptPay เท่านั้น
     show('รับสินค้าที่ช่องด้านขวา', `<p class="system">ระบบ PromptPay (จำลอง): ได้รับ ${baht(s.price)} แล้ว</p>`);
-    $('tray').innerHTML = icon(s.icon) + s.name;
+    $('tray').innerHTML = icon(s.icon) + esc(s.name);
     $('earned').textContent = baht(earned);
-    $('sold').textContent = `ขายแล้ว ${sold} ชิ้น โดยไม่ต้องอยู่หน้าร้าน`;
+    $('sold').textContent = `ขายแล้ว ${sold} ชิ้น`;
   }, 1300);
 }
 $('slots').addEventListener('click', e => {
@@ -319,33 +337,43 @@ $('slots').addEventListener('click', e => {
 });
 $('screen').addEventListener('click', e => { if (e.target.id === 'buy') buy(selected); });
 
-$('planList').innerHTML = plans.map(p => `<label class="plan"><input type="radio" name="plan" value="${p.id}" ${p.id === 'grow' ? 'checked' : ''}>
-  <span class="plan-name">${p.name}</span><span class="plan-price">${baht(p.price)} <small>ต่อเดือน</small></span>
-  <span>${p.slots} ช่องขาย</span><span>${p.term}</span><span class="plan-pick"></span></label>`).join('');
+const sample = slots.find(s => s.status === 'available');
+if (sample) {
+  $('stageStock').innerHTML = `${icon(sample.icon)}<span>${baht(sample.price)}<small>เหลือ ${sample.stock_count}</small></span>`;
+  $('stageSold').innerHTML = `${icon(sample.icon)}<span>+${baht(sample.price)}<small>เหลือ ${sample.stock_count - 1}</small></span>`;
+}
 
-function calculate() {
-  const rent = +$('rent').value, wage = +$('wage').value;
-  const plan = plans.find(p => p.id === $('calc').elements.plan.value);
-  const saving = rent + wage - plan.price;
+const biggest = Math.max(...plans.map(p => p.slots));
+$('from').textContent = `เริ่ม ${baht(Math.min(...plans.map(p => p.price)))} ต่อเดือน (ราคาตัวอย่าง)`;
+$('planList').innerHTML = plans.map(p => `<label class="plan"><input type="radio" name="plan" value="${esc(p.id)}" ${p.id === data.default_plan ? 'checked' : ''}>
+  <span class="map" aria-hidden="true">${Array.from({length: biggest}, (_, i) => `<i${i < p.slots ? ' class="on"' : ''}></i>`).join('')}</span>
+  <span><span class="plan-name">${esc(p.name)}</span><br>${p.slots} ช่องขาย</span>
+  <span class="plan-price">${baht(p.price)}<small>ต่อเดือน<br>${esc(p.term)}</small></span>
+  <span class="plan-pick"></span></label>`).join('');
+
+function compare() {
+  const rent = +$('rent').value, wage = +$('wage').value, shop = rent + wage;
+  const id = document.querySelector('[name=plan]:checked')?.value;
+  const plan = plans.find(p => p.id === id) ?? plans[0];
+  const scale = 100 / Math.max(shop, plan.price);
+  const saving = shop - plan.price;
   $('rentOut').textContent = baht(rent);
   $('wageOut').textContent = baht(wage);
-  $('result').classList.toggle('over', saving < 0);
-  $('resLabel').textContent = saving < 0 ? 'แพ็กเกจนี้แพงกว่าหน้าร้านของคุณเดือนละ' : 'ประหยัดได้เดือนละ';
-  $('resValue').textContent = baht(Math.abs(saving));
-  $('resPlan').textContent = `เมื่อใช้แพ็กเกจ${plan.name} ${baht(plan.price)}`;
+  $('rentBar').style.width = rent * scale + '%';
+  $('wageBar').style.width = wage * scale + '%';
+  $('planBar').style.width = plan.price * scale + '%';
+  $('shopSum').textContent = baht(shop);
+  $('planLabel').textContent = `VendHub แพ็กเกจ${plan.name}`;
+  $('planSum').textContent = baht(plan.price);
+  $('answer').textContent = saving > 0 ? `VendHub ถูกกว่าเดือนละ ${baht(saving)}`
+    : saving < 0 ? `VendHub แพงกว่าเดือนละ ${baht(-saving)}` : 'ค่าใช้จ่ายเท่ากัน';
 }
-$('calc').addEventListener('input', calculate);
-$('calc').addEventListener('submit', e => e.preventDefault());
-$('trial').addEventListener('click', () => {
-  const r = $('calc').querySelector('[value=trial]');
-  r.checked = true;
-  calculate();
-  r.focus({preventScroll:true});
-  $('plans').scrollIntoView();
-});
+$('rent').value = data.shop_costs.rent;
+$('wage').value = data.shop_costs.wage;
+$('main').addEventListener('input', compare);
 
-select(slots[0]);
-calculate();
+if (slots.length) select(sample ?? slots[0]);
+compare();
 </script>
 </body>
 </html>

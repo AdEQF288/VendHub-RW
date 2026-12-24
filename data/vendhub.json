@@ -1,0 +1,19 @@
+{
+  "slots": [
+    { "slot_id": "A1", "status": "available", "name": "ซินธ์โคล่า", "icon": "cola", "price": 35, "stock_count": 6 },
+    { "slot_id": "A2", "status": "available", "name": "ราเมนนีออน", "icon": "ramen", "price": 59, "stock_count": 4 },
+    { "slot_id": "A3", "status": "vacant" },
+    { "slot_id": "A4", "status": "available", "name": "แบตสำรอง", "icon": "power", "price": 490, "stock_count": 2 },
+    { "slot_id": "B1", "status": "available", "name": "แว่นไนต์ไรเดอร์", "icon": "shades", "price": 290, "stock_count": 1 },
+    { "slot_id": "B2", "status": "error" },
+    { "slot_id": "B3", "status": "available", "name": "พวงกุญแจชิป", "icon": "chip", "price": 120, "stock_count": 5 },
+    { "slot_id": "B4", "status": "vacant" }
+  ],
+  "plans": [
+    { "id": "trial", "name": "ทดลองขาย", "price": 490, "slots": 1, "term": "ยกเลิกได้ทุกเดือน" },
+    { "id": "grow", "name": "ขายจริงจัง", "price": 1490, "slots": 4, "term": "ยกเลิกได้ทุกเดือน" },
+    { "id": "long", "name": "ขายระยะยาว", "price": 2990, "slots": 12, "term": "สัญญา 12 เดือน" }
+  ],
+  "default_plan": "grow",
+  "shop_costs": { "rent": 15000, "wage": 12000 }
+}
