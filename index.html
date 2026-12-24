@@ -132,9 +132,22 @@ h1{animation:glitch .55s steps(1) 1}
 .has3d .street{display:block}
 .street .view{position:absolute;inset:0;height:100%}
 .street .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:56px 0 48px;pointer-events:none}
-.street h2{align-self:flex-start;margin:0;padding:10px 22px;background:var(--black)}
+.street h2{margin:0;padding:10px 22px;background:var(--black)}
+.street button{pointer-events:auto}
+.promo-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.promo-top .btn{background:var(--yellow);color:var(--black)}
+.promo-top .btn:hover{background:var(--cyan)}
+/* The three facts are the promo's chapters; each fills while its part plays */
+.facts button{position:relative;display:block;width:100%;height:100%;border:0;padding:16px 22px;text-align:left;background:var(--black);color:var(--white)}
+.facts button::after{content:"";position:absolute;inset:auto 0 0;height:6px;background:var(--yellow);transform:scaleX(var(--done,0));transform-origin:0 0}
+.facts button:hover{background:var(--steel)}
+.facts [aria-current=true]{background:var(--yellow);color:var(--black)}
+.facts [aria-current=true]:hover{background:var(--yellow)}
+.facts [aria-current=true]::after{background:var(--red)}
+.facts button:focus-visible{outline-offset:-6px}
+.watch{display:none;margin-left:22px;font-weight:600}
+.has3d .watch{display:inline-block}
 .facts{display:grid;margin:0;grid-template-columns:repeat(3,1fr);gap:3px;padding:0;list-style:none}
-.facts li{background:var(--yellow);color:var(--black);padding:16px 22px}
 .facts b{display:block;font:700 1.35rem/1.4 var(--display)}
 
 /* Plans: price sits next to the share of the machine you rent */
@@ -219,6 +232,8 @@ footer{padding:32px 0 40px;color:var(--mute)}
   .has3d .split .view{height:340px}
   .has3d #view-machine{flex:none;height:380px}
   .street .facts{grid-template-columns:1fr}
+  .facts button{padding:10px 18px}
+  .facts button:not([aria-current=true]) span{display:none}
   .map,.plan-pick{grid-column:1/-1;justify-self:stretch}
   .plan-name{white-space:nowrap}
   .map i{height:26px}
@@ -232,6 +247,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
   .screen{min-height:190px;padding:12px}
   .inputs{grid-template-columns:1fr}
   .btn{display:block;text-align:center}
+  .has3d .watch{display:block;margin:16px 0 0}
   .plan,.has3d .plan{gap:12px;padding:18px 14px}
   .plan-name{font-size:1.3rem}
   .plan-price{font-size:1.8rem}
@@ -265,7 +281,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
     <div>
       <h1><span>เช่าช่องขาย</span><span>ในตู้อัตโนมัติ</span></h1>
       <p class="sub">VendHub เป็น Autonomous Marketplace ที่ขายของแทนคุณ ลูกค้าเลือก จ่าย และรับของที่ตู้ได้เอง คุณไม่ต้องเฝ้าร้าน จ้างพนักงาน หรือเช่าที่ราคาแพง</p>
-      <a class="btn" href="#plans">เช่าช่องขาย</a>
+      <a class="btn" href="#plans">เช่าช่องขาย</a><a class="watch" href="#preview">ดูตัวอย่าง</a>
       <p class="from" id="from"></p>
       <div id="pick" class="only3d"><p>เลือกสินค้าในตู้</p></div>
     </div>
@@ -285,6 +301,21 @@ footer{padding:32px 0 40px;color:var(--mute)}
 </header>
 
 <main id="main">
+  <section class="street" id="preview" aria-label="ตัวอย่างการทำงานของ VendHub">
+    <canvas class="view" id="view-street" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="promo-top">
+        <h2>ตู้ขายแทนหน้าร้าน</h2>
+        <button type="button" class="btn" id="promoToggle">เล่น</button>
+      </div>
+      <ul class="facts" id="chapters">
+        <li><button type="button" aria-current="true"><b>ไม่ต้องเช่าทั้งร้าน</b><span>จ่ายเฉพาะช่องที่ใช้เป็นรายเดือน</span></button></li>
+        <li><button type="button"><b>ไม่ต้องเฝ้าร้าน</b><span>ตู้รับเงินและส่งของให้ลูกค้าเอง</span></button></li>
+        <li><button type="button"><b>ไม่ต้องจ้างคนขาย</b><span>คุณแวะมาเติมของเมื่อสต็อกใกล้หมด</span></button></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="screenful steps" id="how">
     <div class="wrap">
       <h2>จากช่องว่างถึงยอดขายแรก</h2>
@@ -296,18 +327,6 @@ footer{padding:32px 0 40px;color:var(--mute)}
         <li class="sold"><div class="stage"><canvas data-step="2" aria-hidden="true"></canvas><span class="fill" id="stageSold"></span></div>
           <div><h3>รับยอดขายจากตู้</h3><p>ขายดีก็เพิ่มช่อง ยังไม่ใช่ก็เปลี่ยนสินค้าแล้วลองใหม่</p></div></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="street">
-    <canvas class="view" id="view-street" aria-hidden="true"></canvas>
-    <div class="wrap">
-      <h2>ตู้ขายแทนหน้าร้าน</h2>
-      <ul class="facts">
-        <li><b>ไม่ต้องเฝ้าร้าน</b>ตู้รับเงินและส่งของให้ลูกค้าเอง</li>
-        <li><b>ไม่ต้องจ้างคนขาย</b>คุณแวะมาเติมของเมื่อสต็อกใกล้หมด</li>
-        <li><b>ไม่ต้องเช่าทั้งร้าน</b>จ่ายเฉพาะช่องที่ใช้เป็นรายเดือน</li>
-      </ul>
     </div>
   </section>
 
@@ -464,11 +483,30 @@ compare();
 
 if (document.documentElement.classList.contains('has3d')) {
   try {
-    const {start} = await import('./scene.js');
+    const {start, PROMO} = await import('./scene.js');
+    const chapters = [...document.querySelectorAll('#chapters button')], toggle = $('promoToggle');
+    let promoPlaying = false;
+    const showPromo = (time, playing) => {
+      promoPlaying = playing;
+      toggle.textContent = playing ? 'หยุด' : time < PROMO.end ? 'เล่นต่อ' : 'เล่นอีกครั้ง';
+      chapters.forEach((b, i) => {
+        const from = PROMO.chapters[i], to = PROMO.chapters[i + 1] ?? PROMO.end;
+        b.style.setProperty('--done', Math.min(1, Math.max(0, (time - from) / (to - from))));
+        b.setAttribute('aria-current', time >= from && (time < to || to === PROMO.end));
+      });
+    };
     $('pick').append($('slots'));
-    stage3d = await start({slots, biggest, icon: sample?.icon, onPick: id => { if (!paying) select(slots.find(s => s.slot_id === id)); }});
+    stage3d = await start({slots, biggest, icon: sample?.icon, onPick: id => { if (!paying) select(slots.find(s => s.slot_id === id)); }, onPromo: showPromo});
     stage3d.update(slots, selected);
     compare();
+    const {promo} = stage3d;
+    toggle.addEventListener('click', () => promoPlaying ? promo.pause() : promo.play());
+    chapters.forEach((b, i) => b.addEventListener('click', () => promo.play(PROMO.chapters[i])));
+    // plays once by itself when it comes into view, unless the visitor prefers less motion
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); promo.play(); } }, {threshold: .5});
+      seen.observe($('preview'));
+    }
   } catch (err) {
     console.error('3D ใช้ไม่ได้ กลับไปใช้แบบ 2D', err);
     stage3d = null;
