@@ -34,11 +34,11 @@ h2{font-size:clamp(1.9rem,3.8vw,3rem)}
 a{color:inherit;text-underline-offset:5px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.wrap{width:min(1360px,100% - 40px);margin-inline:auto}
 .skip{position:absolute;left:20px;top:-80px;z-index:9;background:var(--black);color:var(--white);padding:12px 18px}
 .skip:focus{top:12px}
 /* Every section owns one desktop screen */
-.screenful{min-height:100svh;display:grid;align-content:center;padding:72px 0}
+.screenful{min-height:100svh;display:grid;align-content:center;padding:56px 0}
 .sub{max-width:38em;margin-top:10px}
 .btn{display:inline-block;border:0;padding:13px 30px 13px 22px;font:700 1.0625rem/1.4 var(--display);text-decoration:none;
   background:var(--black);color:var(--yellow);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);transition:padding .15s}
@@ -70,6 +70,11 @@ h1 span{display:block}
   100%{clip-path:inset(0);transform:none;text-shadow:none}
 }
 h1{animation:glitch .55s steps(1) 1}
+
+.hero,.compare{position:relative}
+.hero>.wrap,.compare>.wrap{position:relative}
+.skyline{position:absolute;inset:auto 0 0;width:100%;height:62%;color:#eadb00}
+.compare .skyline{color:#00bfd9}
 
 /* Vending machine */
 .machine{background:var(--black);color:var(--white);padding:18px;
@@ -110,7 +115,7 @@ h1{animation:glitch .55s steps(1) 1}
 /* Steps: the same slot, three moments */
 .steps ol{list-style:none;padding:3px;margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--cyan)}
 .steps li{background:var(--black);display:flex;flex-direction:column}
-.stage{background:var(--cell);height:250px;display:flex;align-items:center;justify-content:center;gap:22px;font:700 1.9rem/1.3 var(--display)}
+.stage{background:var(--cell);height:clamp(250px,46svh,440px);display:flex;align-items:center;justify-content:center;gap:22px;font:700 1.9rem/1.3 var(--display)}
 .stage svg{width:112px;height:138px}
 .fill{display:flex;align-items:center;gap:22px}
 .stage .empty{width:112px;height:138px;font-size:3rem}
@@ -121,6 +126,16 @@ h1{animation:glitch .55s steps(1) 1}
 .steps li>div:last-child{padding:22px 24px 28px}
 .steps h3{font-size:1.35rem}
 .steps p{color:var(--mute)}
+
+/* Street */
+.street{display:none;position:relative;height:100svh;min-height:620px;background:#05060f}
+.has3d .street{display:block}
+.street .view{position:absolute;inset:0;height:100%}
+.street .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:56px 0 48px;pointer-events:none}
+.street h2{align-self:flex-start;margin:0;padding:10px 22px;background:var(--black)}
+.facts{display:grid;margin:0;grid-template-columns:repeat(3,1fr);gap:3px;padding:0;list-style:none}
+.facts li{background:var(--yellow);color:var(--black);padding:16px 22px}
+.facts b{display:block;font:700 1.35rem/1.4 var(--display)}
 
 /* Plans: price sits next to the share of the machine you rent */
 .plans{background:var(--steel)}
@@ -165,31 +180,35 @@ footer{padding:32px 0 40px;color:var(--mute)}
 /* 3D views */
 .view,.stage canvas{display:none}
 .has3d .view{display:block;width:100%;touch-action:pan-y}
-.has3d .stage canvas{display:block;width:220px;height:240px}
+.has3d .stage canvas{display:block;flex:1;width:0;min-width:0;height:100%}
+.has3d .stage .fill{padding-right:28px;font-size:2.4rem}
 .has3d :is(.stage svg,.stage .empty,.map,.track,.tray,.sign strong,.slot svg,.slot .empty){display:none}
 .only3d,.has3d .only2d{display:none}
 .has3d .only3d{display:inline}
+.has3d #pick{display:block;margin-top:30px;color:var(--white)}
+#pick p{color:var(--black);font:700 1.15rem/1.4 var(--display)}
 .has3d .hero-grid{align-items:stretch}
 .has3d .hero-grid>div:first-child{align-self:center}
 .rig{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .has3d #view-machine{flex:1;height:0;min-height:300px}
 .has3d .machine{position:relative;padding:12px 16px 14px;clip-path:none}
 .has3d .sign{padding:0 0 8px}
-/* The model is the control for pointers; this grid is the same control for keyboards and screen readers */
-.has3d .rig{position:relative}
-.has3d .slots{position:absolute;inset:auto 0 100% 0;min-height:0;z-index:1}
-.has3d .slots:not(:focus-within){width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.has3d .slots{min-height:0;margin-top:10px}
 .has3d .slot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px;min-height:46px;padding:4px}
 .has3d .console{grid-template-columns:1fr}
 .has3d .screen{min-height:122px;padding:10px 14px}
 .has3d .screen p{line-height:1.4}
 .split{display:grid;gap:28px 56px}
 .has3d .split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
-.has3d .split .view{height:min(62svh,560px)}
+.has3d .split .view{height:min(78svh,760px)}
 .has3d .split .inputs{grid-template-columns:1fr;margin:24px 0 16px}
 .has3d .split .bar{margin-bottom:4px}
-.has3d .plan{grid-template-columns:1fr 1.2fr 126px;gap:16px;padding:18px 22px}
+.has3d .plan{grid-template-columns:1fr 1.2fr 126px;gap:16px;padding:24px 26px}
 
+@media(max-width:1200px){
+  .screenful{padding:32px 0}
+  .has3d .plan{padding:14px 20px}
+}
 @media(max-width:940px){
   .screenful{min-height:0}
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:12px}
@@ -198,7 +217,8 @@ footer{padding:32px 0 40px;color:var(--mute)}
   .plan,.has3d .plan{grid-template-columns:1fr auto;gap:12px 20px;padding:20px}
   .has3d .split{grid-template-columns:minmax(0,1fr)}
   .has3d .split .view{height:340px}
-  .has3d #view-machine{flex:none;height:360px}
+  .has3d #view-machine{flex:none;height:380px}
+  .street .facts{grid-template-columns:1fr}
   .map,.plan-pick{grid-column:1/-1;justify-self:stretch}
   .plan-name{white-space:nowrap}
   .map i{height:26px}
@@ -225,6 +245,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
 <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="skyline" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path fill="currentColor" d="M0 300V117h29v-34h6v34H64V162h45v-34h6v34H160V45h28l22 22V55h37v-34h6v34H290V110H370V107h22v-34h6v34H420V106H470V82h42l22 22V62H614V139h58l22 22V103h42l22 22V180H808V114h28l22 22V170h37v-34h6v34H938V193h45v-34h6v34H1034V81h45v-34h6v34H1130V51h37v-34h6v34H1210V200H1306V127h45v-34h6v34H1402V57h42l22 22V152h29v-34h6v34H1530V151H1610V300z"/></symbol>
   <symbol id="cola" viewBox="0 0 52 64"><path fill="#ff1f4b" d="M12 8h28l4 6v40l-4 6H12l-4-6V14z"/><path fill="#d5d8e2" d="M12 4h28v5H12zM11 58h30v4H11z"/><path fill="#fcee0a" d="M8 40 44 20v12L8 52z"/><path fill="#fff" opacity=".35" d="M13 14h5v40h-5z"/></symbol>
   <symbol id="ramen" viewBox="0 0 52 64"><path fill="#f4f4f8" d="M5 18h42l-7 42H12z"/><path fill="#fcee0a" d="M3 12h46v7H3z"/><path fill="#ff1f4b" d="M8 30h36l-3 17H11z"/><path fill="none" stroke="#fff" stroke-width="3" d="M14 36q4-4 8 0t8 0 8 0M15 42q4-4 8 0t7 0 7 0"/></symbol>
   <symbol id="power" viewBox="0 0 52 64"><path fill="#d5d8e2" d="M20 2h12v7H20z"/><path fill="#33334a" d="M10 8h32v48l-6 6H10z"/><path fill="#fcee0a" d="M29 16 16 37h9l-3 16 14-22h-9z"/></symbol>
@@ -233,6 +254,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
 </svg>
 
 <header class="hero">
+  <svg class="skyline" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#skyline"/></svg>
   <nav class="wrap" aria-label="เมนูหลัก">
     <a class="logo" href="./">VendHub</a>
     <a class="opt" href="#how">วิธีเริ่มขาย</a>
@@ -245,6 +267,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
       <p class="sub">VendHub เป็น Autonomous Marketplace ที่ขายของแทนคุณ ลูกค้าเลือก จ่าย และรับของที่ตู้ได้เอง คุณไม่ต้องเฝ้าร้าน จ้างพนักงาน หรือเช่าที่ราคาแพง</p>
       <a class="btn" href="#plans">เช่าช่องขาย</a>
       <p class="from" id="from"></p>
+      <div id="pick" class="only3d"><p>เลือกสินค้าในตู้</p></div>
     </div>
     <section class="rig" aria-label="ตู้ VendHub จำลอง">
       <canvas class="view" id="view-machine" aria-hidden="true"></canvas>
@@ -276,6 +299,18 @@ footer{padding:32px 0 40px;color:var(--mute)}
     </div>
   </section>
 
+  <section class="street">
+    <canvas class="view" id="view-street" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <h2>ตู้ขายแทนหน้าร้าน</h2>
+      <ul class="facts">
+        <li><b>ไม่ต้องเฝ้าร้าน</b>ตู้รับเงินและส่งของให้ลูกค้าเอง</li>
+        <li><b>ไม่ต้องจ้างคนขาย</b>คุณแวะมาเติมของเมื่อสต็อกใกล้หมด</li>
+        <li><b>ไม่ต้องเช่าทั้งร้าน</b>จ่ายเฉพาะช่องที่ใช้เป็นรายเดือน</li>
+      </ul>
+    </div>
+  </section>
+
   <section class="screenful plans" id="plans">
     <div class="wrap split">
       <div>
@@ -289,6 +324,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
   </section>
 
   <section class="screenful compare" id="compare">
+    <svg class="skyline" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#skyline"/></svg>
     <div class="wrap split">
       <div>
       <h2>ค่าหน้าร้านเทียบกับ VendHub</h2>
@@ -396,7 +432,7 @@ const biggest = Math.max(...plans.map(p => p.slots));
 $('from').textContent = `เริ่ม ${baht(Math.min(...plans.map(p => p.price)))} ต่อเดือน (ราคาตัวอย่าง)`;
 $('planList').innerHTML = plans.map(p => `<label class="plan"><input type="radio" name="plan" value="${esc(p.id)}" ${p.id === data.default_plan ? 'checked' : ''}>
   <span class="map" aria-hidden="true">${Array.from({length: biggest}, (_, i) => `<i${i < p.slots ? ' class="on"' : ''}></i>`).join('')}</span>
-  <span><span class="plan-name">${esc(p.name)}</span><br>${p.slots} ช่องขาย</span>
+  <span><span class="plan-name">${esc(p.name)}</span><br>${p.slots} ช่องขาย${p.fit ? `<br>${esc(p.fit)}` : ''}</span>
   <span class="plan-price">${baht(p.price)}<small>ต่อเดือน<br>${esc(p.term)}</small></span>
   <span class="plan-pick"></span></label>`).join('');
 
@@ -429,12 +465,14 @@ compare();
 if (document.documentElement.classList.contains('has3d')) {
   try {
     const {start} = await import('./scene.js');
+    $('pick').append($('slots'));
     stage3d = await start({slots, biggest, icon: sample?.icon, onPick: id => { if (!paying) select(slots.find(s => s.slot_id === id)); }});
     stage3d.update(slots, selected);
     compare();
   } catch (err) {
     console.error('3D ใช้ไม่ได้ กลับไปใช้แบบ 2D', err);
     stage3d = null;
+    document.querySelector('.sign').after($('slots'));
     document.documentElement.classList.remove('has3d');
   }
 }

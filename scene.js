@@ -77,20 +77,20 @@ const environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 const views = [];
 let buffer = {w: 1, h: 1};
 
-function addView(canvas, root, {w, h, d, yaw = 0, pitch = .12, drag = false}) {
+function addView(canvas, root, {w, h, d, yaw = 0, pitch = .12, drag = false, sway = .4, fit = 1.08, place = null}) {
   const scene = new THREE.Scene();
   scene.environment = environment;
   scene.environmentIntensity = .75;
   const key = new THREE.DirectionalLight(0xffffff, 2.2);
   key.position.set(3, 5, 7);
   scene.add(key, root);
-  const view = {canvas, root, scene, camera: new THREE.PerspectiveCamera(26, 1, .1, 100), size: {w, h, d}, base: yaw, pitch,
-    yaw: calm ? yaw : yaw - .9, look: 0, turned: 0, visible: false, dirty: true, animate: null};
+  const view = {canvas, root, scene, camera: new THREE.PerspectiveCamera(26, 1, .1, 100), size: {w, h, d}, base: yaw, pitch, fit, place,
+    yaw: calm || place ? yaw : yaw - .9, look: 0, turned: 0, visible: false, dirty: true, animate: null};
   new ResizeObserver(() => { resize(view); }).observe(canvas);
   new IntersectionObserver(([e]) => { view.visible = e.isIntersecting; view.dirty = true; wake(); }).observe(canvas);
   canvas.addEventListener('pointermove', e => {
     if (view.from != null) view.turned = THREE.MathUtils.clamp(view.start + (e.clientX - view.from) * .008, -1.1, 1.1);
-    else if (e.pointerType === 'mouse' && !calm) view.look = (e.offsetX / canvas.clientWidth - .5) * .4;
+    else if (e.pointerType === 'mouse' && !calm) view.look = (e.offsetX / canvas.clientWidth - .5) * sway;
     wake();
   });
   canvas.addEventListener('pointerleave', () => { view.look = 0; wake(); });
@@ -110,8 +110,14 @@ function resize(view) {
     renderer.setSize(buffer.w, buffer.h, false);
   }
   camera.aspect = canvas.width / canvas.height;
+  if (view.place) {
+    view.place(camera);
+    camera.updateProjectionMatrix();
+    view.dirty = true;
+    return wake();
+  }
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const away = Math.max(size.h / 2 / tan, (size.w + size.d * .45) / 2 / tan / camera.aspect) * 1.08 + size.d / 2;
+  const away = Math.max(size.h / 2 / tan, (size.w + size.d * .45) / 2 / tan / camera.aspect) * view.fit + size.d / 2;
   camera.position.set(0, Math.sin(view.pitch) * away, Math.cos(view.pitch) * away);
   camera.lookAt(0, 0, 0);
   camera.updateProjectionMatrix();
@@ -165,7 +171,7 @@ function tween(view, seconds, step) { tweens.add({view, seconds, step, at: 0}); 
 /* ---------- Vending machine ---------- */
 const COLS = 4, CELL_W = 1.06, CELL_H = 1.5, DEPTH = 2.1;
 
-function createMachine(canvas, slots, onPick) {
+function machineModel(slots) {
   const rows = Math.ceil(slots.length / COLS);
   const winW = COLS * CELL_W + .1, winH = rows * CELL_H, W = winW + .6, H = winH + 2.55;
   const winBottom = -H / 2 + 1.5, front = DEPTH / 2;
@@ -210,17 +216,6 @@ function createMachine(canvas, slots, onPick) {
     root.add(cell);
     return {id: slot.slot_id, cell, ring, hit, stock: new THREE.Group(), text: null, label: null};
   });
-  const shadow = document.createElement('canvas');
-  shadow.width = shadow.height = 128;
-  const g = shadow.getContext('2d'), fade = g.createRadialGradient(64, 64, 20, 64, 64, 64);
-  fade.addColorStop(0, 'rgba(0,0,0,.6)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = fade; g.fillRect(0, 0, 128, 128);
-  const floor = mesh(new THREE.PlaneGeometry(W * 1.35, DEPTH * 2), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(shadow), transparent: true, depthWrite: false}), 0, -H / 2 - .02);
-  floor.rotation.x = -Math.PI / 2;
-  root.add(floor);
-
-  const view = addView(canvas, root, {w: W, h: H + .3, d: DEPTH, yaw: -.3, drag: true});
-
   function update(current, selected) {
     current.forEach((slot, i) => {
       const c = cells[i];
@@ -246,6 +241,25 @@ function createMachine(canvas, slots, onPick) {
         c.state = state;
       }
     });
+  }
+  return {root, cells, update, W, H, front, trayX, trayY};
+}
+
+function createMachine(canvas, slots, onPick) {
+  const model = machineModel(slots), {root, cells, W, H, front, trayX, trayY} = model;
+  const shadow = document.createElement('canvas');
+  shadow.width = shadow.height = 128;
+  const g = shadow.getContext('2d'), fade = g.createRadialGradient(64, 64, 20, 64, 64, 64);
+  fade.addColorStop(0, 'rgba(0,0,0,.6)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fade; g.fillRect(0, 0, 128, 128);
+  const floor = mesh(new THREE.PlaneGeometry(W * 1.35, DEPTH * 2), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(shadow), transparent: true, depthWrite: false}), 0, -H / 2 - .02);
+  floor.rotation.x = -Math.PI / 2;
+  root.add(floor);
+
+  const view = addView(canvas, root, {w: W, h: H + .3, d: DEPTH, yaw: -.3, drag: true, fit: 1.02});
+
+  function update(current, selected) {
+    model.update(current, selected);
     view.dirty = true;
     wake();
   }
@@ -291,23 +305,31 @@ function createStep(canvas, step, icon) {
   if (step === 1) content.scale.setScalar(1.25);
   if (step === 2) { content.position.set(.35, -.75, .95); content.rotation.z = -.35; content.scale.setScalar(1.25); }
   root.add(content);
-  addView(canvas, root, {w: w + .3, h: h + .35, d: 1.3, yaw: -.5, pitch: .2});
+  addView(canvas, root, {w: w + .3, h: h + .3, d: 1.3, yaw: -.5, pitch: .2, fit: 1});
 }
 
 /* ---------- Plans: the rack you rent ---------- */
-function createRack(canvas, total) {
+function createRack(canvas, total, icons) {
   const cols = 4, rows = Math.ceil(total / cols), size = 1, gap = 1.12, root = new THREE.Group();
   const cells = Array.from({length: total}, (_, i) => {
     const cell = new THREE.Group();
     cell.position.set((i % cols - (cols - 1) / 2) * gap, ((rows - 1) / 2 - Math.floor(i / cols)) * gap, 0);
-    const shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(size, size, size)), new THREE.LineBasicMaterial({color: 0x77778c}));
-    const fill = group(box(size, size, size, mat.yellow), box(size * .72, size * .72, .04, mat.body, 0, 0, size / 2), box(.34, .07, .05, mat.cyanGlow, 0, -.18, size / 2 + .02));
+    const shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(size, size, size)), new THREE.LineBasicMaterial({color: 0x9a9ab0}));
+    const goods = product(icons[i % icons.length]);
+    goods.position.set(0, -.43, .1);
+    goods.scale.setScalar(.84);
+    const wall = .06, side = size / 2 - wall / 2;
+    const fill = group(box(size, wall, size, mat.yellow, 0, side), box(size, wall, size, mat.yellow, 0, -side), box(wall, size, size, mat.yellow, side), box(wall, size, size, mat.yellow, -side),
+      box(size, size, wall, mat.inner, 0, 0, -side), goods);
     fill.scale.setScalar(.001);
     cell.add(shell, fill);
     root.add(cell);
     return {fill, scale: 0, goal: 0};
   });
-  const view = addView(canvas, root, {w: cols * gap, h: rows * gap + .3, d: 1.2, yaw: -.5, pitch: .3, drag: true});
+  const floor = new THREE.GridHelper(9, 18, CYAN, 0x3c3c4c);
+  floor.position.y = -rows * gap / 2 - .02;
+  root.add(floor);
+  const view = addView(canvas, root, {w: cols * gap, h: rows * gap + .5, d: 1.2, yaw: -.5, pitch: .22, drag: true, fit: 1});
   view.animate = dt => {
     let moving = false;
     cells.forEach((c, i) => {
@@ -317,6 +339,66 @@ function createRack(canvas, total) {
     return moving;
   };
   return n => { cells.forEach((c, i) => { c.goal = i < n ? 1 : 0; }); wake(); };
+}
+
+/* ---------- Street: a row of machines at work in the city at night ---------- */
+function createStreet(canvas, slots) {
+  let seed = 7;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const windows = ['#fcee0a', '#02d7f2', '#ff1f4b'].map(color => {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0a0d1c'; g.fillRect(0, 0, 64, 128);
+    for (let y = 4; y < 124; y += 8) for (let x = 4; x < 60; x += 8) {
+      const lit = rnd();
+      g.fillStyle = lit > .9 ? color : lit > .62 ? '#2c3860' : '#131a33';
+      g.fillRect(x, y, 5, 4);
+    }
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshBasicMaterial({map});
+  });
+  const world = new THREE.Group();
+  const tower = (x, z, w, h) => {
+    world.add(box(w, h, w, windows[Math.floor(rnd() * 3)], x, h / 2, z));
+    if (rnd() > .5) world.add(box(.08, 1.6, .08, mat.redGlow, x, h + .8, z));
+    if (rnd() > .4) world.add(box(w + .05, .1, w + .05, rnd() > .5 ? mat.cyanGlow : mat.yellowGlow, x, h * (.5 + rnd() * .4), z));
+  };
+  for (let i = 0; i < 15; i++) tower(-32 + i * 4.6 + rnd(), -13 - rnd() * 3, 3 + rnd() * 1.4, 7 + rnd() * 10);
+  for (let i = 0; i < 13; i++) tower(-42 + i * 7 + rnd(), -24 - rnd() * 3, 5, 15 + rnd() * 10);
+  const signs = [['ราเมน', '#ff1f4b', -11.5, 9], ['ซินธ์โคล่า', '#02d7f2', -3.8, 10.4], ['VendHub', '#fcee0a', 8.2, 9.2], ['อะไหล่', '#02d7f2', 14, 10.8]];
+  for (const [text, color, x, y] of signs) {
+    const sign = textPlane(text, 4.4, 1.3, {color, background: '#05060f', size: .7}), edge = frame(4.4, 1.3, .1, glow(color));
+    sign.position.set(x, y, -9.5);
+    edge.position.copy(sign.position);
+    world.add(sign, edge);
+  }
+  for (const x of [-9, -3, 3, 9]) {
+    const model = machineModel(slots);
+    model.update(slots, null);
+    model.root.position.set(x, model.H / 2, 0);
+    model.root.rotation.y = -x * .035;
+    world.add(model.root);
+    // two lights are enough for the whole row
+    if (Math.abs(x) > 5) model.root.traverse(o => { if (o.isPointLight) o.visible = false; });
+  }
+  // wet street: the world again, upside down, under a dark translucent ground
+  const mirror = world.clone();
+  mirror.scale.y = -1;
+  mirror.traverse(o => { if (o.isLight) o.visible = false; });
+  const ground = mesh(new THREE.PlaneGeometry(140, 80), new THREE.MeshBasicMaterial({color: 0x05060f, transparent: true, opacity: .8}));
+  ground.rotation.x = -Math.PI / 2;
+  const kerb = box(60, .06, .12, mat.yellowGlow, 0, .03, 3.4);
+  const view = addView(canvas, group(world, mirror, ground, kerb), {w: 1, h: 1, d: 1, sway: .16, place: camera => {
+    camera.fov = 34;
+    // narrow screens show one machine and leave more room for the text below it
+    const wide = camera.aspect > 1.2, x = wide ? 0 : 3;
+    camera.position.set(x, 3.4, wide ? 24 : 23);
+    camera.lookAt(x, wide ? 4 : 1.4, 0);
+  }});
+  view.scene.background = new THREE.Color(0x05060f);
+  view.scene.fog = new THREE.Fog(0x05060f, 28, 66);
 }
 
 /* ---------- Compare: towers whose heights share one scale ---------- */
@@ -336,7 +418,7 @@ function createTowers(canvas) {
     return {g, now: 0, goal: 0};
   };
   const rent = block(mat.white, -1.2), wage = block(mat.red, -1.2), plan = block(mat.yellow, 1.2), blocks = [rent, wage, plan];
-  const view = addView(canvas, root, {w: 5, h: TALL + .9, d: 2.2, yaw: -.42, pitch: .22, drag: true});
+  const view = addView(canvas, root, {w: 5, h: TALL + .7, d: 2.2, yaw: -.42, pitch: .22, drag: true, fit: 1});
   view.animate = dt => {
     let moving = false;
     for (const b of blocks) {
@@ -360,5 +442,7 @@ export async function start({slots, biggest, icon, onPick}) {
   const $ = id => document.getElementById(id);
   const machine = createMachine($('view-machine'), slots, onPick);
   document.querySelectorAll('[data-step]').forEach(c => createStep(c, +c.dataset.step, icon));
-  return {...machine, setPlan: createRack($('view-rack'), biggest), setCosts: createTowers($('view-towers'))};
+  createStreet($('view-street'), slots);
+  const icons = slots.filter(s => s.icon).map(s => s.icon);
+  return {...machine, setPlan: createRack($('view-rack'), biggest, icons.length ? icons : ['']) , setCosts: createTowers($('view-towers'))};
 }
