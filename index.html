@@ -14,6 +14,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<script>
+// 3D by default; without WebGL 2 the page keeps its 2D version
+try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('has3d'); } catch {}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <style>
 :root{
   --yellow:#fcee0a; --black:#000; --steel:#17171f; --cell:#04262e;
@@ -107,6 +112,7 @@ h1{animation:glitch .55s steps(1) 1}
 .steps li{background:var(--black);display:flex;flex-direction:column}
 .stage{background:var(--cell);height:250px;display:flex;align-items:center;justify-content:center;gap:22px;font:700 1.9rem/1.3 var(--display)}
 .stage svg{width:112px;height:138px}
+.fill{display:flex;align-items:center;gap:22px}
 .stage .empty{width:112px;height:138px;font-size:3rem}
 .stage small{display:block;font:400 1rem/1.5 var(--body);color:#a9dce4}
 .steps li.sold .stage{background:var(--yellow);color:var(--black)}
@@ -156,12 +162,43 @@ input[type=range]{width:100%;height:44px;accent-color:#000;cursor:pointer}
 .note{margin:10px 0 24px;max-width:46em}
 footer{padding:32px 0 40px;color:var(--mute)}
 
+/* 3D views */
+.view,.stage canvas{display:none}
+.has3d .view{display:block;width:100%;touch-action:pan-y}
+.has3d .stage canvas{display:block;width:220px;height:240px}
+.has3d :is(.stage svg,.stage .empty,.map,.track,.tray,.sign strong,.slot svg,.slot .empty){display:none}
+.only3d,.has3d .only2d{display:none}
+.has3d .only3d{display:inline}
+.has3d .hero-grid{align-items:stretch}
+.has3d .hero-grid>div:first-child{align-self:center}
+.rig{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.has3d #view-machine{flex:1;height:0;min-height:300px}
+.has3d .machine{position:relative;padding:12px 16px 14px;clip-path:none}
+.has3d .sign{padding:0 0 8px}
+/* The model is the control for pointers; this grid is the same control for keyboards and screen readers */
+.has3d .rig{position:relative}
+.has3d .slots{position:absolute;inset:auto 0 100% 0;min-height:0;z-index:1}
+.has3d .slots:not(:focus-within){width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.has3d .slot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px;min-height:46px;padding:4px}
+.has3d .console{grid-template-columns:1fr}
+.has3d .screen{min-height:122px;padding:10px 14px}
+.has3d .screen p{line-height:1.4}
+.split{display:grid;gap:28px 56px}
+.has3d .split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.has3d .split .view{height:min(62svh,560px)}
+.has3d .split .inputs{grid-template-columns:1fr;margin:24px 0 16px}
+.has3d .split .bar{margin-bottom:4px}
+.has3d .plan{grid-template-columns:1fr 1.2fr 126px;gap:16px;padding:18px 22px}
+
 @media(max-width:940px){
   .screenful{min-height:0}
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:12px}
   .steps ol{grid-template-columns:1fr}
   .stage{height:200px}
-  .plan{grid-template-columns:1fr auto;gap:12px 20px;padding:20px}
+  .plan,.has3d .plan{grid-template-columns:1fr auto;gap:12px 20px;padding:20px}
+  .has3d .split{grid-template-columns:minmax(0,1fr)}
+  .has3d .split .view{height:340px}
+  .has3d #view-machine{flex:none;height:360px}
   .map,.plan-pick{grid-column:1/-1;justify-self:stretch}
   .plan-name{white-space:nowrap}
   .map i{height:26px}
@@ -175,7 +212,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
   .screen{min-height:190px;padding:12px}
   .inputs{grid-template-columns:1fr}
   .btn{display:block;text-align:center}
-  .plan{gap:12px;padding:18px 14px}
+  .plan,.has3d .plan{gap:12px;padding:18px 14px}
   .plan-name{font-size:1.3rem}
   .plan-price{font-size:1.8rem}
 }
@@ -209,14 +246,17 @@ footer{padding:32px 0 40px;color:var(--mute)}
       <a class="btn" href="#plans">เช่าช่องขาย</a>
       <p class="from" id="from"></p>
     </div>
-    <section class="machine" aria-label="ตู้ VendHub จำลอง">
-      <div class="sign"><strong>VendHub</strong><span>ตู้จำลอง ลองกดซื้อได้เลย</span></div>
+    <section class="rig" aria-label="ตู้ VendHub จำลอง">
+      <canvas class="view" id="view-machine" aria-hidden="true"></canvas>
+      <div class="machine">
+      <div class="sign"><strong>VendHub</strong><span class="only2d">ตู้จำลอง ลองกดซื้อได้เลย</span><span class="only3d">ตู้จำลอง กดช่องเพื่อเลือกสินค้า ลากเพื่อหมุน</span></div>
       <div class="slots" id="slots"></div>
       <div class="console">
         <div class="screen" id="screen" aria-live="polite" tabindex="-1"><noscript>เปิด JavaScript เพื่อลองใช้ตู้จำลอง</noscript></div>
         <div class="tray" id="tray">ช่องรับสินค้า</div>
       </div>
       <div class="owner"><span>เจ้าของสินค้าได้รับ <strong id="earned">฿0</strong></span><span id="sold">ยังไม่มีรายการขาย</span></div>
+      </div>
     </section>
   </div>
 </header>
@@ -226,27 +266,31 @@ footer{padding:32px 0 40px;color:var(--mute)}
     <div class="wrap">
       <h2>จากช่องว่างถึงยอดขายแรก</h2>
       <ol>
-        <li><div class="stage"><span class="empty" aria-hidden="true">+</span></div>
+        <li><div class="stage"><canvas data-step="0" aria-hidden="true"></canvas><span class="empty" aria-hidden="true">+</span></div>
           <div><h3>เลือกช่องว่าง</h3><p>เริ่มจากช่องเดียวเพื่อทดลองตลาดได้</p></div></li>
-        <li><div class="stage" id="stageStock"></div>
+        <li><div class="stage"><canvas data-step="1" aria-hidden="true"></canvas><span class="fill" id="stageStock"></span></div>
           <div><h3>ตั้งราคาและเติมของ</h3><p>กำหนดราคาเอง แล้วนำสินค้ามาใส่ในช่อง</p></div></li>
-        <li class="sold"><div class="stage" id="stageSold"></div>
+        <li class="sold"><div class="stage"><canvas data-step="2" aria-hidden="true"></canvas><span class="fill" id="stageSold"></span></div>
           <div><h3>รับยอดขายจากตู้</h3><p>ขายดีก็เพิ่มช่อง ยังไม่ใช่ก็เปลี่ยนสินค้าแล้วลองใหม่</p></div></li>
       </ol>
     </div>
   </section>
 
   <section class="screenful plans" id="plans">
-    <div class="wrap">
+    <div class="wrap split">
+      <div>
       <h2>แพ็กเกจเช่าช่องรายเดือน</h2>
       <p class="sub">ช่องที่ระบายสีคือจำนวนช่องที่คุณได้ ราคาทั้งหมดเป็นตัวอย่างสำหรับคอนเซปต์นี้</p>
       <fieldset id="planList" aria-label="แพ็กเกจ"></fieldset>
       <a class="btn" href="#compare">เทียบกับค่าหน้าร้าน</a>
+      </div>
+      <canvas class="view" id="view-rack" aria-hidden="true"></canvas>
     </div>
   </section>
 
   <section class="screenful compare" id="compare">
-    <div class="wrap">
+    <div class="wrap split">
+      <div>
       <h2>ค่าหน้าร้านเทียบกับ VendHub</h2>
       <div class="inputs">
         <div><div class="row"><label for="rent" style="--c:var(--white)">ค่าเช่าที่ต่อเดือน</label><output for="rent" id="rentOut"></output></div>
@@ -259,6 +303,8 @@ footer{padding:32px 0 40px;color:var(--mute)}
       <p class="answer" id="answer" aria-live="polite"></p>
       <p class="note">ยังไม่รวมต้นทุนสินค้าและค่าเดินทางไปเติมของ</p>
       <a class="btn" href="#plans">เปลี่ยนแพ็กเกจ</a>
+      </div>
+      <canvas class="view" id="view-towers" aria-hidden="true"></canvas>
     </div>
   </section>
 </main>
@@ -284,6 +330,7 @@ try {
   throw err;
 }
 const {slots, plans} = data;
+let stage3d = null;
 
 let selected = null, paying = false, earned = 0, sold = 0;
 
@@ -296,17 +343,18 @@ function slotButton(s) {
   }[s.status]();
   return `<button type="button" class="slot" data-id="${esc(s.slot_id)}" data-status="${s.status}" aria-pressed="${s === selected}"
     aria-label="ช่อง ${esc(s.slot_id)} ${esc(s.name || '')} ${s.status === 'available' ? label : ''} ${detail}" ${paying ? 'aria-disabled="true"' : ''}>
-    ${picture}<b>${esc(label)}</b><small>${detail}</small></button>`;
+    ${picture}${s.status === 'available' ? `<span class="only3d">${esc(s.slot_id)}</span>` : ''}<b>${esc(label)}</b><small>${detail}</small></button>`;
 }
 function renderSlots() {
   const focused = document.activeElement?.dataset?.id;
   $('slots').innerHTML = slots.map(slotButton).join('');
+  stage3d?.update(slots, selected);
   if (focused) [...$('slots').children].find(b => b.dataset.id === focused)?.focus();
 }
 function select(s) {
   selected = s;
   renderSlots();
-  if (s.status === 'available') show(s.name, `<p>ช่อง ${esc(s.slot_id)} ราคา ${baht(s.price)}</p>`, `<button type="button" class="btn" id="buy">ซื้อ ${baht(s.price)}</button>`);
+  if (s.status === 'available') show(s.name, `<p>ช่อง ${esc(s.slot_id)} ราคา ${baht(s.price)} เหลือ ${s.stock_count} ชิ้น</p>`, `<button type="button" class="btn" id="buy">ซื้อ ${baht(s.price)}</button>`);
   else if (s.status === 'vacant') show(`ช่อง ${s.slot_id} ว่าง`, '<p>เช่าช่องนี้เพื่อวางขายสินค้าของคุณ</p>', '<a class="btn" href="#plans">ดูแพ็กเกจ</a>');
   else if (s.status === 'sold_out') show(`${s.name} หมดแล้ว`, '<p>เลือกสินค้าช่องอื่น หรือรอเจ้าของมาเติมของ</p>');
   else show(`ช่อง ${s.slot_id} ปิดซ่อม`, '<p>เลือกสินค้าช่องอื่นได้ตามปกติ</p>');
@@ -324,8 +372,9 @@ function buy(s) {
     earned += s.price; sold++;
     selected = null;
     renderSlots();
+    stage3d?.vend(s);
     // สถานะการจ่ายเงินต้องมาจากระบบ PromptPay เท่านั้น
-    show('รับสินค้าที่ช่องด้านขวา', `<p class="system">ระบบ PromptPay (จำลอง): ได้รับ ${baht(s.price)} แล้ว</p>`);
+    show('รับสินค้าที่ช่องรับของ', `<p class="system">ระบบ PromptPay (จำลอง): ได้รับ ${baht(s.price)} แล้ว</p>`);
     $('tray').innerHTML = icon(s.icon) + esc(s.name);
     $('earned').textContent = baht(earned);
     $('sold').textContent = `ขายแล้ว ${sold} ชิ้น`;
@@ -357,6 +406,8 @@ function compare() {
   const plan = plans.find(p => p.id === id) ?? plans[0];
   const scale = 100 / Math.max(shop, plan.price);
   const saving = shop - plan.price;
+  stage3d?.setPlan(plan.slots);
+  stage3d?.setCosts(rent, wage, plan.price);
   $('rentOut').textContent = baht(rent);
   $('wageOut').textContent = baht(wage);
   $('rentBar').style.width = rent * scale + '%';
@@ -374,6 +425,19 @@ $('main').addEventListener('input', compare);
 
 if (slots.length) select(sample ?? slots[0]);
 compare();
+
+if (document.documentElement.classList.contains('has3d')) {
+  try {
+    const {start} = await import('./scene.js');
+    stage3d = await start({slots, biggest, icon: sample?.icon, onPick: id => { if (!paying) select(slots.find(s => s.slot_id === id)); }});
+    stage3d.update(slots, selected);
+    compare();
+  } catch (err) {
+    console.error('3D ใช้ไม่ได้ กลับไปใช้แบบ 2D', err);
+    stage3d = null;
+    document.documentElement.classList.remove('has3d');
+  }
+}
 </script>
 </body>
 </html>
