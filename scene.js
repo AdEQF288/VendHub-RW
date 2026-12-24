@@ -491,8 +491,16 @@ function createTowers(canvas) {
   };
 }
 
+const fontReady = () => document.fonts.load('700 40px "Chakra Petch"', 'VendHub ฿0 หมด').catch(() => {});
+
+// The shop page needs only the machine
+export async function startMachine({slots, onPick}) {
+  await fontReady();
+  return createMachine(document.getElementById('view-machine'), slots, onPick);
+}
+
 export async function start({slots, biggest, icon, onPick, onPromo}) {
-  await document.fonts.load('700 40px "Chakra Petch"', 'VendHub ฿0 หมด').catch(() => {});
+  await fontReady();
   const $ = id => document.getElementById(id);
   const machine = createMachine($('view-machine'), slots, onPick);
   document.querySelectorAll('[data-step]').forEach(c => createStep(c, +c.dataset.step, icon));

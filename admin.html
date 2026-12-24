@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>เจ้าของร้าน | VendHub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath fill=%27%23fcee0a%27 d=%27M0 0h32v24l-8 8H0z%27/%3E%3Cpath d=%27M6 7h5l5 13 5-13h5l-8 19h-4z%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body class="admin">
+<nav class="wrap" aria-label="เมนูหลัก">
+  <a class="logo" href="./">VendHub</a>
+  <a href="shop.html">หน้าร้าน</a>
+  <button type="button" class="plain" id="signOut" hidden>ออกจากระบบ</button>
+</nav>
+<main class="wrap">
+  <form class="login" id="login" hidden>
+    <h1>เข้าสู่ระบบเจ้าของร้าน</h1>
+    <label>อีเมล<input type="email" name="email" autocomplete="username" required></label>
+    <label>รหัสผ่าน<input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="error" role="alert" id="loginError"></p>
+    <button class="btn">เข้าสู่ระบบ</button>
+  </form>
+  <div id="desk" hidden style="display:grid;gap:44px">
+    <p class="error" role="alert" id="deskError"></p>
+    <section><h1 id="reviewTitle">สลิปรอตรวจ</h1><p class="fine" style="margin:6px 0 18px">เทียบยอด เวลา และชื่อผู้โอนกับรายการเงินเข้าในแอปธนาคารก่อนยืนยัน รูปสลิปปลอมแปลงได้</p><div class="review" id="review"></div></section>
+    <section><h2>รอส่งสินค้า</h2><div class="tablebox"><table id="ready"></table></div></section>
+    <section><h2>ร้าน</h2><form class="bar" id="shopForm">
+      <label class="check"><input type="checkbox" name="open">เปิดรับออเดอร์</label>
+      <label>เบอร์ PromptPay<input name="promptpay" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" title="เบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 0" required></label>
+      <button class="btn">บันทึก</button><span role="status"></span></form></section>
+    <section><h2>สินค้าในตู้</h2><div class="tablebox"><table class="stock"><thead><tr><th>ช่อง</th><th>สถานะ</th><th>ชื่อสินค้า</th><th>รูป</th><th>ราคา (บาท)</th><th>จำนวน</th><th></th></tr></thead><tbody id="stock"></tbody></table></div></section>
+    <section><h2>ประวัติล่าสุด</h2><div class="tablebox"><table id="history"></table></div></section>
+  </div>
+</main>
+<script type="module">
+import {$, baht, esc, ICONS, getSlots, getShop, owner} from './shop.js';
+const when = t => t ? new Date(t).toLocaleString('th-TH', {dateStyle: 'short', timeStyle: 'short'}) : '';
+const pictures = new Map();
+let seen = '', timer = 0;
+
+function report(err) {
+  if (err.signedOut) return gate();
+  $('deskError').textContent = err.message;
+}
+function gate() {
+  clearInterval(timer);
+  owner.signOut();
+  $('login').hidden = false;
+  $('desk').hidden = $('signOut').hidden = true;
+}
+async function open() {
+  await Promise.all([loadOrders(), loadShop()]);
+  $('login').hidden = true;
+  $('desk').hidden = $('signOut').hidden = false;
+  clearInterval(timer);
+  timer = setInterval(() => loadOrders().then(() => { $('deskError').textContent = ''; }, report), 10000);
+}
+async function loadOrders() {
+  const orders = await owner.orders(), now = JSON.stringify(orders);
+  if (now === seen) return;
+  seen = now;
+  const of = (...s) => orders.filter(o => s.includes(o.status));
+  const waiting = of('awaiting_review').reverse();
+  document.title = (waiting.length ? `(${waiting.length}) ` : '') + 'เจ้าของร้าน | VendHub';
+  $('reviewTitle').textContent = `สลิปรอตรวจ ${waiting.length} รายการ`;
+  $('review').innerHTML = waiting.map(o => `<article class="order"><h3>#${o.no} ${esc(o.item_name)} ${o.qty} ชิ้น</h3><strong>${baht(o.amount)}</strong>
+    <p>ช่อง ${esc(o.slot_id)} ส่งสลิป ${when(o.slip_at)}</p>${o.held < o.qty ? `<p class="error">ส่งสลิปหลังหมดเวลา ของในตู้เหลือให้รายการนี้ ${o.held} ชิ้น</p>` : ''}
+    <a class="slip" target="_blank" data-slip="${esc(o.slip_path)}" aria-label="เปิดสลิปออเดอร์ ${o.no} เต็มจอ"></a>
+    <div class="actions"><button type="button" class="btn" data-id="${o.id}" data-do="yes">เงินเข้าแล้ว</button><button type="button" class="no" data-id="${o.id}" data-do="no">ไม่ผ่าน</button></div></article>`).join('') || '<p>ไม่มีสลิปรอตรวจ</p>';
+  document.querySelectorAll('[data-slip]').forEach(async a => {
+    try {
+      const path = a.dataset.slip;
+      if (!pictures.has(path)) pictures.set(path, URL.createObjectURL(await owner.slip(path)));
+      a.href = pictures.get(path);
+      a.innerHTML = `<img src="${a.href}" alt="สลิปที่ลูกค้าส่ง">`;
+    } catch (err) { a.textContent = 'โหลดรูปสลิปไม่ได้ รีเฟรชหน้า'; }
+  });
+  const ready = of('paid');
+  $('ready').innerHTML = ready.length ? `<thead><tr><th>รหัส</th><th>สินค้า</th><th>ช่อง</th><th>ยืนยันเมื่อ</th><th></th></tr></thead><tbody>${ready.map(o => `<tr><td><b>${esc(o.pickup_code)}</b></td><td>#${o.no} ${esc(o.item_name)} ${o.qty} ชิ้น</td><td>${esc(o.slot_id)}</td><td>${when(o.reviewed_at)}</td><td><button type="button" class="btn" data-id="${o.id}" data-do="given">ส่งของแล้ว</button></td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ไม่มีรายการรอส่ง</td></tr></tbody>';
+  const old = of('collected', 'rejected').slice(0, 30);
+  $('history').innerHTML = old.length ? `<tbody>${old.map(o => `<tr><td>#${o.no}</td><td>${esc(o.item_name)} ${o.qty} ชิ้น</td><td>${baht(o.amount)}</td><td>${o.status === 'collected' ? 'ส่งของแล้ว' : `ไม่ผ่าน ${esc(o.note ?? '')}`}</td><td>${when(o.reviewed_at)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ยังไม่มีประวัติ</td></tr></tbody>';
+}
+const pick = (options, value) => Object.entries(options).map(([k, v]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${v}</option>`).join('');
+const row = s => `<td>${esc(s.slot_id)}</td><td><select name="status" aria-label="สถานะ">${pick({available: 'ขาย', vacant: 'ให้เช่า', error: 'ปิดซ่อม'}, s.status === 'sold_out' ? 'available' : s.status)}</select></td>
+  <td><input name="name" aria-label="ชื่อสินค้า" maxlength="60" value="${esc(s.name ?? '')}"></td><td><select name="icon" aria-label="รูป">${pick(ICONS, s.icon)}</select></td>
+  <td><input name="price" aria-label="ราคา" type="number" min="1" max="50000" step="1" value="${s.price ?? ''}"></td><td><input name="stock" aria-label="จำนวน" type="number" min="0" step="1" value="${s.stock_count}" data-was="${s.stock_count}"></td>
+  <td><button type="button" class="btn">บันทึก</button> <span role="status"></span></td>`;
+async function loadShop() {
+  const [slots, shop] = await Promise.all([getSlots(), getShop()]);
+  $('shopForm').open.checked = shop.open;
+  $('shopForm').promptpay.value = shop.promptpay;
+  $('stock').innerHTML = slots.map(s => `<tr data-slot="${esc(s.slot_id)}">${row(s)}</tr>`).join('');
+}
+
+$('login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, button = f.querySelector('button');
+  button.disabled = true;
+  $('loginError').textContent = '';
+  try {
+    await owner.signIn(f.email.value, f.password.value);
+    seen = '';
+    await open();
+    f.reset();
+  } catch (err) { owner.signOut(); $('loginError').textContent = err.message; }
+  button.disabled = false;
+});
+$('signOut').addEventListener('click', gate);
+$('desk').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-do]');
+  if (!b) return;
+  let note = null;
+  if (b.dataset.do === 'no') {
+    note = prompt('บอกลูกค้าว่าทำไมไม่ผ่าน', 'ยอดเงินในสลิปไม่ตรงกับออเดอร์');
+    if (note === null) return;
+  }
+  b.disabled = true;
+  try {
+    if (b.dataset.do === 'given') await owner.collected(b.dataset.id); else await owner.review(b.dataset.id, b.dataset.do === 'yes', note);
+    await loadOrders();
+    $('deskError').textContent = '';
+  } catch (err) { b.disabled = false; report(err); }
+});
+$('shopForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, note = f.querySelector('[role=status]');
+  try { await owner.save('shop', 'id=eq.true', {open: f.open.checked, promptpay: f.promptpay.value}); note.textContent = 'บันทึกแล้ว'; } catch (err) { note.textContent = ''; report(err); }
+});
+$('stock').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const tr = b.closest('tr'), get = n => tr.querySelector(`[name=${n}]`), note = tr.querySelector('[role=status]'), selling = get('status').value === 'available';
+  const name = get('name').value.trim(), price = +get('price').value, stock = +get('stock').value;
+  if (selling && (!name || !Number.isInteger(price) || price < 1 || price > 50000)) return void (note.textContent = 'ใส่ชื่อและราคา 1 ถึง 50,000 บาท');
+  if (!Number.isInteger(stock) || stock < 0) return void (note.textContent = 'จำนวนต้องเป็นเลข 0 ขึ้นไป');
+  try {
+    // a sale since this row was loaded changes the stock; never overwrite it with an old number
+    const now = (await getSlots()).find(s => s.slot_id === tr.dataset.slot), was = get('stock').dataset.was;
+    if (String(now.stock_count) !== was) {
+      tr.innerHTML = row(now);
+      tr.querySelector('[role=status]').textContent = `มีการซื้อขายระหว่างนี้ เหลือ ${now.stock_count} ชิ้น แก้แล้วบันทึกอีกครั้ง`;
+      return;
+    }
+    const saved = await owner.save('slots', `slot_id=eq.${encodeURIComponent(tr.dataset.slot)}&stock_count=eq.${was}`, {status: selling ? (stock ? 'available' : 'sold_out') : get('status').value, name: name || null, icon: get('icon').value, price: price || null, stock_count: stock});
+    tr.innerHTML = row(saved);
+    tr.querySelector('[role=status]').textContent = 'บันทึกแล้ว';
+  } catch (err) { report(err); }
+});
+
+if (owner.signedIn()) open().catch(err => { gate(); $('loginError').textContent = err.message; }); else gate();
+</script>
+</body>
+</html>

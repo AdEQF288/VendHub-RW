@@ -98,7 +98,7 @@ h1{animation:glitch .55s steps(1) 1}
 .slot[data-status=error] .empty{color:#ff9fb1;border-color:var(--red)}
 .empty{border:2px dashed var(--cyan);display:grid;place-items:center;font-size:1.7rem;color:var(--cyan)}
 .slot[aria-pressed=true] .empty{border-color:var(--black);color:var(--black)}
-.console{display:grid;grid-template-columns:1fr 148px;gap:12px;margin-top:12px}
+.console{margin-top:12px}
 .screen{background:var(--steel);padding:14px 16px;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .screen:focus-visible{outline-offset:-4px}
 .screen h3{font-size:1.1rem}
@@ -106,11 +106,6 @@ h1{animation:glitch .55s steps(1) 1}
 .screen .btn{margin-top:auto;background:var(--yellow);color:var(--black);font-size:1rem;padding-block:11px}
 .screen .btn:hover{background:var(--cyan)}
 .screen .system{color:var(--white);border-left:4px solid var(--cyan);padding-left:10px}
-.tray{background:var(--steel);border-top:6px solid #3a3a48;display:grid;place-items:center;align-content:end;overflow:hidden;padding:6px 6px 8px;font-size:.875rem;color:var(--mute);text-align:center}
-.tray svg{width:62px;height:76px;animation:drop .6s cubic-bezier(.5,0,.8,.6)}
-@keyframes drop{0%{transform:translateY(-170px) rotate(-16deg)}65%{transform:translateY(0) rotate(5deg)}80%{transform:translateY(-14px)}100%{transform:none}}
-.owner{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px;padding:10px 30px 0 4px;color:var(--mute);font-size:1rem}
-.owner strong{color:var(--yellow);font-family:var(--display)}
 
 /* Steps: the same slot, three moments */
 .steps ol{list-style:none;padding:3px;margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--cyan)}
@@ -195,7 +190,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
 .has3d .view{display:block;width:100%;touch-action:pan-y}
 .has3d .stage canvas{display:block;flex:1;width:0;min-width:0;height:100%}
 .has3d .stage .fill{padding-right:28px;font-size:2.4rem}
-.has3d :is(.stage svg,.stage .empty,.map,.track,.tray,.sign strong,.slot svg,.slot .empty){display:none}
+.has3d :is(.stage svg,.stage .empty,.map,.track,.sign strong,.slot svg,.slot .empty){display:none}
 .only3d,.has3d .only2d{display:none}
 .has3d .only3d{display:inline}
 .has3d #pick{display:block;margin-top:30px;color:var(--white)}
@@ -243,7 +238,6 @@ footer{padding:32px 0 40px;color:var(--mute)}
   .machine{padding:12px}
   .slot{padding-inline:2px}
   .slot svg,.slot .empty{width:42px;height:52px}
-  .console{grid-template-columns:1fr 96px;gap:8px}
   .screen{min-height:190px;padding:12px}
   .inputs{grid-template-columns:1fr}
   .btn{display:block;text-align:center}
@@ -262,17 +256,13 @@ footer{padding:32px 0 40px;color:var(--mute)}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="skyline" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path fill="currentColor" d="M0 300V117h29v-34h6v34H64V162h45v-34h6v34H160V45h28l22 22V55h37v-34h6v34H290V110H370V107h22v-34h6v34H420V106H470V82h42l22 22V62H614V139h58l22 22V103h42l22 22V180H808V114h28l22 22V170h37v-34h6v34H938V193h45v-34h6v34H1034V81h45v-34h6v34H1130V51h37v-34h6v34H1210V200H1306V127h45v-34h6v34H1402V57h42l22 22V152h29v-34h6v34H1530V151H1610V300z"/></symbol>
-  <symbol id="cola" viewBox="0 0 52 64"><path fill="#ff1f4b" d="M12 8h28l4 6v40l-4 6H12l-4-6V14z"/><path fill="#d5d8e2" d="M12 4h28v5H12zM11 58h30v4H11z"/><path fill="#fcee0a" d="M8 40 44 20v12L8 52z"/><path fill="#fff" opacity=".35" d="M13 14h5v40h-5z"/></symbol>
-  <symbol id="ramen" viewBox="0 0 52 64"><path fill="#f4f4f8" d="M5 18h42l-7 42H12z"/><path fill="#fcee0a" d="M3 12h46v7H3z"/><path fill="#ff1f4b" d="M8 30h36l-3 17H11z"/><path fill="none" stroke="#fff" stroke-width="3" d="M14 36q4-4 8 0t8 0 8 0M15 42q4-4 8 0t7 0 7 0"/></symbol>
-  <symbol id="power" viewBox="0 0 52 64"><path fill="#d5d8e2" d="M20 2h12v7H20z"/><path fill="#33334a" d="M10 8h32v48l-6 6H10z"/><path fill="#fcee0a" d="M29 16 16 37h9l-3 16 14-22h-9z"/></symbol>
-  <symbol id="shades" viewBox="0 0 52 64"><path fill="#fcee0a" d="M2 22h48v5H2z"/><path fill="#ff1f4b" d="M4 27h20l-4 15H9zM28 27h20l-5 15H32z"/><path fill="#fff" opacity=".6" d="m9 30 5 0-4 9zM33 30h5l-4 9z"/></symbol>
-  <symbol id="chip" viewBox="0 0 52 64"><path stroke="#fcee0a" stroke-width="4" d="M16 8v48M26 8v48M36 8v48M4 22h44M4 32h44M4 42h44"/><path fill="#33334a" d="M10 14h32v36H10z"/><path fill="#02d7f2" d="M18 23h16v18H18z"/></symbol>
 </svg>
 
 <header class="hero">
   <svg class="skyline" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#skyline"/></svg>
   <nav class="wrap" aria-label="เมนูหลัก">
     <a class="logo" href="./">VendHub</a>
+    <a href="shop.html">ซื้อสินค้า</a>
     <a class="opt" href="#how">วิธีเริ่มขาย</a>
     <a href="#plans">แพ็กเกจ</a>
     <a class="opt" href="#compare">เทียบค่าใช้จ่าย</a>
@@ -285,16 +275,14 @@ footer{padding:32px 0 40px;color:var(--mute)}
       <p class="from" id="from"></p>
       <div id="pick" class="only3d"><p>เลือกสินค้าในตู้</p></div>
     </div>
-    <section class="rig" aria-label="ตู้ VendHub จำลอง">
+    <section class="rig" aria-label="ตู้ VendHub">
       <canvas class="view" id="view-machine" aria-hidden="true"></canvas>
       <div class="machine">
-      <div class="sign"><strong>VendHub</strong><span class="only2d">ตู้จำลอง ลองกดซื้อได้เลย</span><span class="only3d">ตู้จำลอง กดช่องเพื่อเลือกสินค้า ลากเพื่อหมุน</span></div>
+      <div class="sign"><strong>VendHub</strong><span class="only2d">กดช่องเพื่อเลือกสินค้า</span><span class="only3d">กดช่องเพื่อเลือกสินค้า ลากเพื่อหมุน</span></div>
       <div class="slots" id="slots"></div>
       <div class="console">
-        <div class="screen" id="screen" aria-live="polite" tabindex="-1"><noscript>เปิด JavaScript เพื่อลองใช้ตู้จำลอง</noscript></div>
-        <div class="tray" id="tray">ช่องรับสินค้า</div>
+        <div class="screen" id="screen" aria-live="polite" tabindex="-1"><noscript>เปิด JavaScript เพื่อดูสินค้าในตู้</noscript></div>
       </div>
-      <div class="owner"><span>เจ้าของสินค้าได้รับ <strong id="earned">฿0</strong></span><span id="sold">ยังไม่มีรายการขาย</span></div>
       </div>
     </section>
   </div>
@@ -366,10 +354,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
 <footer><div class="wrap">VendHub เป็นงานคอนเซปต์ ได้แรงบันดาลใจด้านภาพจาก Cyberpunk 2077 และไม่มีความเกี่ยวข้องกับ CD PROJEKT RED</div></footer>
 
 <script type="module">
-const $ = id => document.getElementById(id);
-const baht = n => '฿' + n.toLocaleString('th-TH');
-const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const icon = id => `<svg aria-hidden="true"><use href="#${esc(id)}"/></svg>`;
+import {$, baht, esc, icon, getSlots} from './shop.js';
 const empty = mark => `<span class="empty" aria-hidden="true">${mark}</span>`;
 const show = (title, text, action = '') => { $('screen').innerHTML = `<h3>${esc(title)}</h3>${text}${action}`; };
 
@@ -384,10 +369,13 @@ try {
     : '<p>ตรวจว่า data/vendhub.json มีอยู่และเขียนถูกรูปแบบ JSON แล้วรีเฟรชหน้า</p>');
   throw err;
 }
-const {slots, plans} = data;
+const {plans} = data;
+// Stock and prices come from the shop database; if it cannot be reached no slot claims to have anything
+let online = true;
+const slots = await getSlots().catch(err => { console.error(err); online = false; return data.slots.map(s => ({...s, status: 'error'})); });
 let stage3d = null;
 
-let selected = null, paying = false, earned = 0, sold = 0;
+let selected = null;
 
 function slotButton(s) {
   const [picture, label, detail] = {
@@ -397,7 +385,7 @@ function slotButton(s) {
     error:     () => [empty('!'), s.slot_id, 'ปิดซ่อม'],
   }[s.status]();
   return `<button type="button" class="slot" data-id="${esc(s.slot_id)}" data-status="${s.status}" aria-pressed="${s === selected}"
-    aria-label="ช่อง ${esc(s.slot_id)} ${esc(s.name || '')} ${s.status === 'available' ? label : ''} ${detail}" ${paying ? 'aria-disabled="true"' : ''}>
+    aria-label="ช่อง ${esc(s.slot_id)} ${esc(s.name || '')} ${s.status === 'available' ? label : ''} ${detail}">
     ${picture}${s.status === 'available' ? `<span class="only3d">${esc(s.slot_id)}</span>` : ''}<b>${esc(label)}</b><small>${detail}</small></button>`;
 }
 function renderSlots() {
@@ -409,39 +397,18 @@ function renderSlots() {
 function select(s) {
   selected = s;
   renderSlots();
-  if (s.status === 'available') show(s.name, `<p>ช่อง ${esc(s.slot_id)} ราคา ${baht(s.price)} เหลือ ${s.stock_count} ชิ้น</p>`, `<button type="button" class="btn" id="buy">ซื้อ ${baht(s.price)}</button>`);
+  if (s.status === 'available') show(s.name, `<p>ช่อง ${esc(s.slot_id)} ราคา ${baht(s.price)} เหลือ ${s.stock_count} ชิ้น</p>`, `<a class="btn" href="shop.html?slot=${encodeURIComponent(s.slot_id)}">ซื้อ ${baht(s.price)}</a>`);
   else if (s.status === 'vacant') show(`ช่อง ${s.slot_id} ว่าง`, '<p>เช่าช่องนี้เพื่อวางขายสินค้าของคุณ</p>', '<a class="btn" href="#plans">ดูแพ็กเกจ</a>');
   else if (s.status === 'sold_out') show(`${s.name} หมดแล้ว`, '<p>เลือกสินค้าช่องอื่น หรือรอเจ้าของมาเติมของ</p>');
+  else if (!online) show('เชื่อมต่อร้านไม่ได้', '<p>รีเฟรชหน้าอีกครั้งเพื่อดูสินค้าและราคาล่าสุด</p>');
   else show(`ช่อง ${s.slot_id} ปิดซ่อม`, '<p>เลือกสินค้าช่องอื่นได้ตามปกติ</p>');
-}
-function buy(s) {
-  if (paying) return;
-  paying = true;
-  renderSlots();
-  show('รอชำระเงิน', `<p>${esc(s.name)} ${baht(s.price)}</p><p class="system">ระบบ PromptPay (จำลอง): กำลังตรวจสอบยอด</p>`);
-  $('screen').focus();
-  setTimeout(() => {
-    paying = false;
-    s.stock_count--;
-    if (!s.stock_count) s.status = 'sold_out';
-    earned += s.price; sold++;
-    selected = null;
-    renderSlots();
-    stage3d?.vend(s);
-    // สถานะการจ่ายเงินต้องมาจากระบบ PromptPay เท่านั้น
-    show('รับสินค้าที่ช่องรับของ', `<p class="system">ระบบ PromptPay (จำลอง): ได้รับ ${baht(s.price)} แล้ว</p>`);
-    $('tray').innerHTML = icon(s.icon) + esc(s.name);
-    $('earned').textContent = baht(earned);
-    $('sold').textContent = `ขายแล้ว ${sold} ชิ้น`;
-  }, 1300);
 }
 $('slots').addEventListener('click', e => {
   const b = e.target.closest('.slot');
-  if (b && !paying) select(slots.find(s => s.slot_id === b.dataset.id));
+  if (b) select(slots.find(s => s.slot_id === b.dataset.id));
 });
-$('screen').addEventListener('click', e => { if (e.target.id === 'buy') buy(selected); });
 
-const sample = slots.find(s => s.status === 'available');
+const sample = [...slots, ...data.slots].find(s => s.status === 'available');
 if (sample) {
   $('stageStock').innerHTML = `${icon(sample.icon)}<span>${baht(sample.price)}<small>เหลือ ${sample.stock_count}</small></span>`;
   $('stageSold').innerHTML = `${icon(sample.icon)}<span>+${baht(sample.price)}<small>เหลือ ${sample.stock_count - 1}</small></span>`;
@@ -478,7 +445,7 @@ $('rent').value = data.shop_costs.rent;
 $('wage').value = data.shop_costs.wage;
 $('main').addEventListener('input', compare);
 
-if (slots.length) select(sample ?? slots[0]);
+if (slots.length) select(slots.find(s => s.status === 'available') ?? slots[0]);
 compare();
 
 if (document.documentElement.classList.contains('has3d')) {
@@ -496,7 +463,7 @@ if (document.documentElement.classList.contains('has3d')) {
       });
     };
     $('pick').append($('slots'));
-    stage3d = await start({slots, biggest, icon: sample?.icon, onPick: id => { if (!paying) select(slots.find(s => s.slot_id === id)); }, onPromo: showPromo});
+    stage3d = await start({slots, biggest, icon: sample?.icon, onPick: id => select(slots.find(s => s.slot_id === id)), onPromo: showPromo});
     stage3d.update(slots, selected);
     compare();
     const {promo} = stage3d;

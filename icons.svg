@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="cola" viewBox="0 0 52 64"><path fill="#ff1f4b" d="M12 8h28l4 6v40l-4 6H12l-4-6V14z"/><path fill="#d5d8e2" d="M12 4h28v5H12zM11 58h30v4H11z"/><path fill="#fcee0a" d="M8 40 44 20v12L8 52z"/><path fill="#fff" opacity=".35" d="M13 14h5v40h-5z"/></symbol>
+  <symbol id="ramen" viewBox="0 0 52 64"><path fill="#f4f4f8" d="M5 18h42l-7 42H12z"/><path fill="#fcee0a" d="M3 12h46v7H3z"/><path fill="#ff1f4b" d="M8 30h36l-3 17H11z"/><path fill="none" stroke="#fff" stroke-width="3" d="M14 36q4-4 8 0t8 0 8 0M15 42q4-4 8 0t7 0 7 0"/></symbol>
+  <symbol id="power" viewBox="0 0 52 64"><path fill="#d5d8e2" d="M20 2h12v7H20z"/><path fill="#33334a" d="M10 8h32v48l-6 6H10z"/><path fill="#fcee0a" d="M29 16 16 37h9l-3 16 14-22h-9z"/></symbol>
+  <symbol id="shades" viewBox="0 0 52 64"><path fill="#fcee0a" d="M2 22h48v5H2z"/><path fill="#ff1f4b" d="M4 27h20l-4 15H9zM28 27h20l-5 15H32z"/><path fill="#fff" opacity=".6" d="m9 30 5 0-4 9zM33 30h5l-4 9z"/></symbol>
+  <symbol id="chip" viewBox="0 0 52 64"><path stroke="#fcee0a" stroke-width="4" d="M16 8v48M26 8v48M36 8v48M4 22h44M4 32h44M4 42h44"/><path fill="#33334a" d="M10 14h32v36H10z"/><path fill="#02d7f2" d="M18 23h16v18H18z"/></symbol>
+</svg>
