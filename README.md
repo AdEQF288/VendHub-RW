@@ -1,2 +1,2 @@
-# VENDING001
-Vending Rent From Thailand
+# VendHub-RW
+Vending Hub From Thailand
