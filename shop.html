@@ -24,7 +24,7 @@
   <section class="panel" id="panel" aria-live="polite"><h1>กำลังโหลดสินค้า</h1><noscript>เปิด JavaScript เพื่อซื้อสินค้า</noscript></section>
 </main>
 <script type="module">
-import {$, baht, esc, icon, getSlots, getShop, createOrder, getOrder, cancelOrder, sendSlip, promptpay, slipForm, pickSlip, payBox, drawQr} from './shop.js';
+import {$, baht, esc, icon, getSlots, getShop, createOrder, getOrder, cancelOrder, sendSlip, promptpay, slipForm, pickSlip, payBox, drawQr, sure} from './shop.js';
 
 const KEEP = 'vendhub-order', panel = $('panel');
 let slots = [], shop = null, chosen = null, qty = 1, order = null, stage = null, slip = null, clock = 0, busy = false;
@@ -157,7 +157,7 @@ const actions = {
     showOrder();
   }),
   cancel: () => run(async () => {
-    if (!confirm('ยกเลิกออเดอร์นี้? ถ้าโอนเงินแล้ว ให้ส่งสลิปแทน')) return void panel.querySelectorAll('.btn').forEach(b => { b.disabled = !slip; });
+    if (!sure(panel.querySelector('[data-do=cancel]'))) return void panel.querySelectorAll('.btn').forEach(b => { b.disabled = !slip; });
     await cancelOrder(order.id);
     await finish();
   }),

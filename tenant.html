@@ -44,7 +44,7 @@
   </div>
 </main>
 <script type="module">
-import {$, baht, esc, icon, ICONS, options, when, getSlots, getShop, account, tenant, promptpay, slipForm, pickSlip, payBox, drawQr} from './shop.js';
+import {$, baht, esc, icon, ICONS, options, when, getSlots, getShop, account, tenant, promptpay, slipForm, pickSlip, payBox, drawQr, sure} from './shop.js';
 let desk = null, shop = null, seen = '', timer = 0, slip = null, busy = false;
 const wanted = new URLSearchParams(location.search).get('slot');
 
@@ -157,7 +157,7 @@ $('mine').addEventListener('click', e => {
 $('pending').addEventListener('change', e => { if (e.target.id === 'slip') slip = pickSlip(e.target, $('pending')); });
 $('pending').addEventListener('click', e => {
   const what = e.target.dataset.do, id = desk?.rental?.id;
-  if (what === 'cancel' && confirm('ยกเลิกคำขอเช่านี้? ถ้าโอนเงินแล้ว ให้ส่งสลิปแทน')) run(async () => { await tenant.cancel(id); await load(); });
+  if (what === 'cancel' && sure(e.target)) run(async () => { await tenant.cancel(id); await load(); });
   if (what === 'slip' && slip) run(async () => {
     e.target.disabled = true;
     try { await tenant.sendSlip(id, slip); await load(); } finally { e.target.disabled = false; }

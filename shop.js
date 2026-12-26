@@ -130,6 +130,13 @@ export function promptpay(phone, amount) {
 export const phoneText = n => `${n.slice(0, 3)}-${n.slice(3, 6)}-${n.slice(6)}`;
 export const when = t => t ? new Date(t).toLocaleString('th-TH', {dateStyle: 'short', timeStyle: 'short'}) : '';
 export const options = (list, value) => Object.entries(list).map(([k, v]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${v}</option>`).join('');
+// First press asks, second press does it; a browser dialog would show its own "ยกเลิก" button, which means the opposite
+export function sure(button) {
+  if (button.dataset.sure) return true;
+  button.dataset.sure = 1;
+  button.textContent = 'กดอีกครั้งเพื่อยกเลิก ถ้าโอนเงินแล้ว ให้ส่งสลิปแทน';
+  return false;
+}
 export const slipForm = `<label class="drop"><input type="file" id="slip" accept="image/jpeg,image/png,image/webp"><span id="slipName">เลือกรูปสลิป</span></label>
   <p class="error" role="alert"></p>
   <button type="button" class="btn" data-do="slip" disabled>ส่งสลิป</button>
