@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shop.css">
+<script src="qrcode.js"></script>
 </head>
 <body class="admin">
 <nav class="wrap" aria-label="เมนูหลัก">
@@ -25,21 +26,23 @@
     <p class="error" role="alert" id="loginError"></p>
     <button class="btn">เข้าสู่ระบบ</button>
   </form>
-  <div id="desk" hidden style="display:grid;gap:44px">
+  <div id="desk" hidden>
     <p class="error" role="alert" id="deskError"></p>
     <section><h1 id="reviewTitle">สลิปรอตรวจ</h1><p class="fine" style="margin:6px 0 18px">เทียบยอด เวลา และชื่อผู้โอนกับรายการเงินเข้าในแอปธนาคารก่อนยืนยัน รูปสลิปปลอมแปลงได้</p><div class="review" id="review"></div></section>
     <section><h2>รอส่งสินค้า</h2><div class="tablebox"><table id="ready"></table></div></section>
+    <section><h2>เงินค้างจ่ายผู้เช่า</h2><p class="fine" style="margin-bottom:10px">โอนในแอปธนาคารก่อน แล้วกดบันทึกยอดที่โอน</p><div class="tablebox"><table id="tenants"></table></div></section>
     <section><h2>ร้าน</h2><form class="bar" id="shopForm">
       <label class="check"><input type="checkbox" name="open">เปิดรับออเดอร์</label>
       <label>เบอร์ PromptPay<input name="promptpay" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" title="เบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 0" required></label>
+      <label>ค่าเช่าช่อง (บาทต่อ 30 วัน)<input name="rent" type="number" min="1" max="50000" step="1" required></label>
       <button class="btn">บันทึก</button><span role="status"></span></form></section>
+    <section><h2>QR ติดหน้าตู้</h2><p class="fine" style="margin-bottom:12px">ลูกค้าสแกนด้วยมือถือเพื่อเปิดหน้าร้าน QR นี้ไม่ใช่ QR จ่ายเงิน</p><div class="qr" style="width:max-content"><canvas id="poster" role="img" aria-label="QR เปิดหน้าร้าน"></canvas><p>สแกนเพื่อซื้อ</p></div><p style="margin-top:12px"><a id="posterSave" download="vendhub-machine-qr.png">บันทึกรูป QR</a></p></section>
     <section><h2>สินค้าในตู้</h2><div class="tablebox"><table class="stock"><thead><tr><th>ช่อง</th><th>สถานะ</th><th>ชื่อสินค้า</th><th>รูป</th><th>ราคา (บาท)</th><th>จำนวน</th><th></th></tr></thead><tbody id="stock"></tbody></table></div></section>
     <section><h2>ประวัติล่าสุด</h2><div class="tablebox"><table id="history"></table></div></section>
   </div>
 </main>
 <script type="module">
-import {$, baht, esc, ICONS, getSlots, getShop, owner} from './shop.js';
-const when = t => t ? new Date(t).toLocaleString('th-TH', {dateStyle: 'short', timeStyle: 'short'}) : '';
+import {$, baht, esc, ICONS, options, when, phoneText, drawQr, getSlots, getShop, account, owner} from './shop.js';
 const pictures = new Map();
 let seen = '', timer = 0;
 
@@ -49,29 +52,30 @@ function report(err) {
 }
 function gate() {
   clearInterval(timer);
-  owner.signOut();
+  account.signOut();
   $('login').hidden = false;
   $('desk').hidden = $('signOut').hidden = true;
 }
 async function open() {
-  await Promise.all([loadOrders(), loadShop()]);
+  await loadOrders(); // refuses accounts that are not the owner's
+  await loadShop();
   $('login').hidden = true;
   $('desk').hidden = $('signOut').hidden = false;
   clearInterval(timer);
   timer = setInterval(() => loadOrders().then(() => { $('deskError').textContent = ''; }, report), 10000);
 }
 async function loadOrders() {
-  const orders = await owner.orders(), now = JSON.stringify(orders);
+  const [orders, rentals, tenants] = await Promise.all([owner.orders(), owner.rentals(), owner.balances()]), now = JSON.stringify([orders, rentals, tenants]);
   if (now === seen) return;
   seen = now;
   const of = (...s) => orders.filter(o => s.includes(o.status));
-  const waiting = of('awaiting_review').reverse();
+  const waiting = [...rentals.filter(r => r.status === 'awaiting_review').map(r => ({...r, rental: true})), ...of('awaiting_review')].sort((a, b) => a.slip_at < b.slip_at ? -1 : 1);
   document.title = (waiting.length ? `(${waiting.length}) ` : '') + 'เจ้าของร้าน | VendHub';
   $('reviewTitle').textContent = `สลิปรอตรวจ ${waiting.length} รายการ`;
-  $('review').innerHTML = waiting.map(o => `<article class="order"><h3>#${o.no} ${esc(o.item_name)} ${o.qty} ชิ้น</h3><strong>${baht(o.amount)}</strong>
-    <p>ช่อง ${esc(o.slot_id)} ส่งสลิป ${when(o.slip_at)}</p>${o.held < o.qty ? `<p class="error">ส่งสลิปหลังหมดเวลา ของในตู้เหลือให้รายการนี้ ${o.held} ชิ้น</p>` : ''}
-    <a class="slip" target="_blank" data-slip="${esc(o.slip_path)}" aria-label="เปิดสลิปออเดอร์ ${o.no} เต็มจอ"></a>
-    <div class="actions"><button type="button" class="btn" data-id="${o.id}" data-do="yes">เงินเข้าแล้ว</button><button type="button" class="no" data-id="${o.id}" data-do="no">ไม่ผ่าน</button></div></article>`).join('') || '<p>ไม่มีสลิปรอตรวจ</p>';
+  $('review').innerHTML = waiting.map(o => `<article class="order"><h3>${o.rental ? `เช่าช่อง ${esc(o.slot_id)} (${esc(o.shop_name)})` : `#${o.no} ${esc(o.item_name)} ${o.qty} ชิ้น`}</h3><strong>${baht(o.amount)}</strong>
+    <p>${o.rental ? `ค่าเช่า 30 วัน จะขาย: ${esc(o.goods)}<br>โทร ${phoneText(o.promptpay)}` : `ช่อง ${esc(o.slot_id)}`} ส่งสลิป ${when(o.slip_at)}</p>${o.held < o.qty ? `<p class="error">ส่งสลิปหลังหมดเวลา ของในตู้เหลือให้รายการนี้ ${o.held} ชิ้น</p>` : ''}
+    <a class="slip" target="_blank" data-slip="${esc(o.slip_path)}" aria-label="เปิดสลิปเต็มจอ"></a>
+    <div class="actions"><button type="button" class="btn" data-id="${o.id}" data-do="yes" ${o.rental ? 'data-rental' : ''}>${o.rental ? 'เงินเข้าแล้ว ให้เช่า' : 'เงินเข้าแล้ว'}</button><button type="button" class="no" data-id="${o.id}" data-do="no" ${o.rental ? 'data-rental' : ''}>ไม่ผ่าน</button></div></article>`).join('') || '<p>ไม่มีสลิปรอตรวจ</p>';
   document.querySelectorAll('[data-slip]').forEach(async a => {
     try {
       const path = a.dataset.slip;
@@ -82,18 +86,21 @@ async function loadOrders() {
   });
   const ready = of('paid');
   $('ready').innerHTML = ready.length ? `<thead><tr><th>รหัส</th><th>สินค้า</th><th>ช่อง</th><th>ยืนยันเมื่อ</th><th></th></tr></thead><tbody>${ready.map(o => `<tr><td><b>${esc(o.pickup_code)}</b></td><td>#${o.no} ${esc(o.item_name)} ${o.qty} ชิ้น</td><td>${esc(o.slot_id)}</td><td>${when(o.reviewed_at)}</td><td><button type="button" class="btn" data-id="${o.id}" data-do="given">ส่งของแล้ว</button></td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ไม่มีรายการรอส่ง</td></tr></tbody>';
+  $('tenants').innerHTML = tenants.length ? `<thead><tr><th>ร้าน</th><th>PromptPay</th><th>ช่อง</th><th>ค้างจ่าย</th><th></th></tr></thead><tbody>${tenants.map(t => {
+    const held = rentals.filter(r => r.tenant === t.tenant && r.status === 'active'), last = rentals.find(r => r.tenant === t.tenant && r.status === 'ended');
+    return `<tr><td>${esc(t.shop_name)}</td><td>${phoneText(t.promptpay)}</td><td>${held.map(r => `${esc(r.slot_id)} ถึง ${when(r.ends_at)}`).join('<br>') || `หมดสัญญาช่อง ${esc(last?.slot_id ?? '')} คืนของให้ผู้เช่า แล้วตั้งช่องเป็นให้เช่า`}</td><td>${baht(t.balance)}</td><td>${t.balance > 0 ? `<button type="button" class="btn" data-id="${t.tenant}" data-do="pay" data-max="${t.balance}">บันทึกว่าโอนแล้ว</button>` : ''}</td></tr>`; }).join('')}</tbody>` : '<tbody><tr><td>ยังไม่มีผู้เช่า</td></tr></tbody>';
   const old = of('collected', 'rejected').slice(0, 30);
   $('history').innerHTML = old.length ? `<tbody>${old.map(o => `<tr><td>#${o.no}</td><td>${esc(o.item_name)} ${o.qty} ชิ้น</td><td>${baht(o.amount)}</td><td>${o.status === 'collected' ? 'ส่งของแล้ว' : `ไม่ผ่าน ${esc(o.note ?? '')}`}</td><td>${when(o.reviewed_at)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ยังไม่มีประวัติ</td></tr></tbody>';
 }
-const pick = (options, value) => Object.entries(options).map(([k, v]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${v}</option>`).join('');
-const row = s => `<td>${esc(s.slot_id)}</td><td><select name="status" aria-label="สถานะ">${pick({available: 'ขาย', vacant: 'ให้เช่า', error: 'ปิดซ่อม'}, s.status === 'sold_out' ? 'available' : s.status)}</select></td>
-  <td><input name="name" aria-label="ชื่อสินค้า" maxlength="60" value="${esc(s.name ?? '')}"></td><td><select name="icon" aria-label="รูป">${pick(ICONS, s.icon)}</select></td>
+const row = s => `<td>${esc(s.slot_id)}</td><td><select name="status" aria-label="สถานะ">${options({available: 'ขาย', vacant: 'ให้เช่า', rented: 'มีผู้เช่า', error: 'ปิดซ่อม'}, s.status === 'sold_out' ? 'available' : s.status)}</select></td>
+  <td><input name="name" aria-label="ชื่อสินค้า" maxlength="60" value="${esc(s.name ?? '')}"></td><td><select name="icon" aria-label="รูป">${options(ICONS, s.icon)}</select></td>
   <td><input name="price" aria-label="ราคา" type="number" min="1" max="50000" step="1" value="${s.price ?? ''}"></td><td><input name="stock" aria-label="จำนวน" type="number" min="0" step="1" value="${s.stock_count}" data-was="${s.stock_count}"></td>
   <td><button type="button" class="btn">บันทึก</button> <span role="status"></span></td>`;
 async function loadShop() {
   const [slots, shop] = await Promise.all([getSlots(), getShop()]);
   $('shopForm').open.checked = shop.open;
   $('shopForm').promptpay.value = shop.promptpay;
+  $('shopForm').rent.value = shop.rent;
   $('stock').innerHTML = slots.map(s => `<tr data-slot="${esc(s.slot_id)}">${row(s)}</tr>`).join('');
 }
 
@@ -103,11 +110,11 @@ $('login').addEventListener('submit', async e => {
   button.disabled = true;
   $('loginError').textContent = '';
   try {
-    await owner.signIn(f.email.value, f.password.value);
+    await account.signIn(f.email.value, f.password.value);
     seen = '';
     await open();
     f.reset();
-  } catch (err) { owner.signOut(); $('loginError').textContent = err.message; }
+  } catch (err) { account.signOut(); $('loginError').textContent = err.message; }
   button.disabled = false;
 });
 $('signOut').addEventListener('click', gate);
@@ -116,20 +123,27 @@ $('desk').addEventListener('click', async e => {
   if (!b) return;
   let note = null;
   if (b.dataset.do === 'no') {
-    note = prompt('บอกลูกค้าว่าทำไมไม่ผ่าน', 'ยอดเงินในสลิปไม่ตรงกับออเดอร์');
+    note = prompt(b.hasAttribute('data-rental') ? 'บอกผู้เช่าว่าทำไมไม่ผ่าน ถ้าเงินเข้าแล้ว ต้องโอนคืนเอง' : 'บอกลูกค้าว่าทำไมไม่ผ่าน', 'ยอดเงินในสลิปไม่ตรงกับรายการ');
+    if (note === null) return;
+  }
+  if (b.dataset.do === 'pay') {
+    note = prompt('โอนให้ผู้เช่าไปแล้วกี่บาท', b.dataset.max);
     if (note === null) return;
   }
   b.disabled = true;
   try {
-    if (b.dataset.do === 'given') await owner.collected(b.dataset.id); else await owner.review(b.dataset.id, b.dataset.do === 'yes', note);
+    if (b.dataset.do === 'given') await owner.collected(b.dataset.id);
+    else if (b.dataset.do === 'pay') await owner.payout(b.dataset.id, Number(note));
+    else await owner[b.hasAttribute('data-rental') ? 'reviewRental' : 'review'](b.dataset.id, b.dataset.do === 'yes', note);
     await loadOrders();
+    if (b.hasAttribute('data-rental')) await loadShop();
     $('deskError').textContent = '';
   } catch (err) { b.disabled = false; report(err); }
 });
 $('shopForm').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, note = f.querySelector('[role=status]');
-  try { await owner.save('shop', 'id=eq.true', {open: f.open.checked, promptpay: f.promptpay.value}); note.textContent = 'บันทึกแล้ว'; } catch (err) { note.textContent = ''; report(err); }
+  try { await owner.save('shop', 'id=eq.true', {open: f.open.checked, promptpay: f.promptpay.value, rent: +f.rent.value}); note.textContent = 'บันทึกแล้ว'; } catch (err) { note.textContent = ''; report(err); }
 });
 $('stock').addEventListener('click', async e => {
   const b = e.target.closest('button');
@@ -152,7 +166,8 @@ $('stock').addEventListener('click', async e => {
   } catch (err) { report(err); }
 });
 
-if (owner.signedIn()) open().catch(err => { gate(); $('loginError').textContent = err.message; }); else gate();
+drawQr($('poster'), new URL('shop.html', location.href).href, $('posterSave'));
+if (account.signedIn()) open().catch(err => { gate(); $('loginError').textContent = err.message; }); else gate();
 </script>
 </body>
 </html>

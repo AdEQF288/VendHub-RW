@@ -9,11 +9,11 @@
     { "slot_id": "B3", "status": "available", "name": "พวงกุญแจชิป", "icon": "chip", "price": 120, "stock_count": 5 },
     { "slot_id": "B4", "status": "vacant" }
   ],
+  "rent": 490,
   "plans": [
-    { "id": "trial", "name": "ทดลองขาย", "price": 490, "slots": 1, "fit": "ทดลองสินค้าแรกก่อนลงทุน", "term": "ยกเลิกได้ทุกเดือน" },
-    { "id": "grow", "name": "ขายจริงจัง", "price": 1490, "slots": 4, "fit": "ขายหลายสินค้าพร้อมกัน", "term": "ยกเลิกได้ทุกเดือน" },
-    { "id": "long", "name": "ขายระยะยาว", "price": 2990, "slots": 12, "fit": "ขายต่อเนื่องทั้งปี", "term": "สัญญา 12 เดือน" }
+    { "id": "one", "name": "1 ช่อง", "slots": 1, "fit": "ทดลองสินค้าแรกก่อนลงทุน" },
+    { "id": "two", "name": "2 ช่อง", "slots": 2, "fit": "ขายสองสินค้าพร้อมกัน" }
   ],
-  "default_plan": "grow",
+  "default_plan": "one",
   "shop_costs": { "rent": 15000, "wage": 12000 }
 }

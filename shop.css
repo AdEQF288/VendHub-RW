@@ -76,11 +76,12 @@ nav a:not(.logo):hover{text-decoration:underline;text-decoration-thickness:3px}
 
 /* Owner */
 .admin{background:var(--black);color:var(--white);padding-bottom:60px}
-.admin main{display:grid;gap:48px}
+.admin main,#desk{display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.admin nav a,.admin nav button{white-space:nowrap}
 .admin h1{font-size:clamp(1.8rem,3.4vw,2.6rem)}
 .admin h2{font-size:1.6rem;margin-bottom:14px}
 .admin label{display:grid;gap:4px;font-weight:600}
-.admin input:not([type=checkbox]),.admin select{width:100%;min-width:0;border:2px solid #55556a;background:var(--steel);padding:9px 11px;border-radius:0}
+.admin input:not([type=checkbox],[type=file]),.admin select{width:100%;min-width:0;border:2px solid #55556a;background:var(--steel);padding:9px 11px;border-radius:0}
 .login{max-width:420px;display:grid;gap:18px;padding-top:6vh}
 .bar{display:flex;flex-wrap:wrap;align-items:end;gap:16px 28px;background:var(--steel);padding:18px 20px}
 .bar .check{display:flex;align-items:center;gap:10px}
@@ -109,7 +110,8 @@ th{color:var(--mute);font-weight:600;white-space:nowrap}
   .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
-  nav{gap:18px}
+  nav{gap:14px}
+  .admin .logo{font-size:1.3rem}
   .panel{padding:22px 16px 26px}
   .pay{grid-template-columns:minmax(0,1fr)}
   .qr{justify-self:center}

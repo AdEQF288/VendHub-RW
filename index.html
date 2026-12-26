@@ -164,7 +164,7 @@ fieldset{border:0;padding:0;min-width:0;margin:40px 0 28px;display:grid;grid-tem
 .plan-price{font:700 2.1rem/1.2 var(--display)}
 .plan-price small{font:400 1rem/1.5 var(--body);display:block}
 .plan-pick{justify-self:end;font-weight:600}
-.plan-pick::before{content:"เลือกแพ็กเกจนี้"}
+.plan-pick::before{content:"เลือก"}
 .plan:has(:checked) .plan-pick::before{content:"เลือกอยู่"}
 .plans .btn{background:var(--cyan);color:var(--black)}
 .plans .btn:hover{background:var(--yellow)}
@@ -264,7 +264,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
     <a class="logo" href="./">VendHub</a>
     <a href="shop.html">ซื้อสินค้า</a>
     <a class="opt" href="#how">วิธีเริ่มขาย</a>
-    <a href="#plans">แพ็กเกจ</a>
+    <a href="tenant.html">ผู้เช่า</a>
     <a class="opt" href="#compare">เทียบค่าใช้จ่าย</a>
   </nav>
   <div class="wrap hero-grid">
@@ -321,10 +321,10 @@ footer{padding:32px 0 40px;color:var(--mute)}
   <section class="screenful plans" id="plans">
     <div class="wrap split">
       <div>
-      <h2>แพ็กเกจเช่าช่องรายเดือน</h2>
-      <p class="sub">ช่องที่ระบายสีคือจำนวนช่องที่คุณได้ ราคาทั้งหมดเป็นตัวอย่างสำหรับคอนเซปต์นี้</p>
-      <fieldset id="planList" aria-label="แพ็กเกจ"></fieldset>
-      <a class="btn" href="#compare">เทียบกับค่าหน้าร้าน</a>
+      <h2>ค่าเช่าช่อง</h2>
+      <p class="sub">จ่ายครั้งละ 30 วัน ไม่มีสัญญาผูกมัด ต่ออายุเมื่ออยากขายต่อ</p>
+      <fieldset id="planList" aria-label="จำนวนช่อง"></fieldset>
+      <a class="btn" href="tenant.html">ขอเช่าช่อง</a>
       </div>
       <canvas class="view" id="view-rack" aria-hidden="true"></canvas>
     </div>
@@ -345,7 +345,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
       <div class="bar"><p><span id="planLabel"></span><span id="planSum"></span></p><div class="track" aria-hidden="true"><span id="planBar" style="--c:var(--yellow)"></span></div></div>
       <p class="answer" id="answer" aria-live="polite"></p>
       <p class="note">ยังไม่รวมต้นทุนสินค้าและค่าเดินทางไปเติมของ</p>
-      <a class="btn" href="#plans">เปลี่ยนแพ็กเกจ</a>
+      <a class="btn" href="tenant.html">ขอเช่าช่อง</a>
       </div>
       <canvas class="view" id="view-towers" aria-hidden="true"></canvas>
     </div>
@@ -354,7 +354,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
 <footer><div class="wrap">VendHub เป็นงานคอนเซปต์ ได้แรงบันดาลใจด้านภาพจาก Cyberpunk 2077 และไม่มีความเกี่ยวข้องกับ CD PROJEKT RED</div></footer>
 
 <script type="module">
-import {$, baht, esc, icon, getSlots} from './shop.js';
+import {$, baht, esc, icon, getSlots, getShop} from './shop.js';
 const empty = mark => `<span class="empty" aria-hidden="true">${mark}</span>`;
 const show = (title, text, action = '') => { $('screen').innerHTML = `<h3>${esc(title)}</h3>${text}${action}`; };
 
@@ -369,10 +369,11 @@ try {
     : '<p>ตรวจว่า data/vendhub.json มีอยู่และเขียนถูกรูปแบบ JSON แล้วรีเฟรชหน้า</p>');
   throw err;
 }
-const {plans} = data;
 // Stock and prices come from the shop database; if it cannot be reached no slot claims to have anything
 let online = true;
 const slots = await getSlots().catch(err => { console.error(err); online = false; return data.slots.map(s => ({...s, status: 'error'})); });
+const {rent: slotRent} = await getShop().catch(() => data);
+const plans = data.plans.map(p => ({...p, price: slotRent * p.slots}));
 let stage3d = null;
 
 let selected = null;
@@ -382,6 +383,7 @@ function slotButton(s) {
     available: () => [icon(s.icon), baht(s.price), `เหลือ ${s.stock_count}`],
     sold_out:  () => [empty(0), s.slot_id, 'หมด'],
     vacant:    () => [empty('+'), s.slot_id, 'ให้เช่า'],
+    rented:    () => [empty('…'), s.slot_id, 'มีผู้เช่า'],
     error:     () => [empty('!'), s.slot_id, 'ปิดซ่อม'],
   }[s.status]();
   return `<button type="button" class="slot" data-id="${esc(s.slot_id)}" data-status="${s.status}" aria-pressed="${s === selected}"
@@ -398,7 +400,8 @@ function select(s) {
   selected = s;
   renderSlots();
   if (s.status === 'available') show(s.name, `<p>ช่อง ${esc(s.slot_id)} ราคา ${baht(s.price)} เหลือ ${s.stock_count} ชิ้น</p>`, `<a class="btn" href="shop.html?slot=${encodeURIComponent(s.slot_id)}">ซื้อ ${baht(s.price)}</a>`);
-  else if (s.status === 'vacant') show(`ช่อง ${s.slot_id} ว่าง`, '<p>เช่าช่องนี้เพื่อวางขายสินค้าของคุณ</p>', '<a class="btn" href="#plans">ดูแพ็กเกจ</a>');
+  else if (s.status === 'vacant') show(`ช่อง ${s.slot_id} ว่าง`, '<p>เช่าช่องนี้เพื่อวางขายสินค้าของคุณ</p>', `<a class="btn" href="tenant.html?slot=${encodeURIComponent(s.slot_id)}">เช่าช่องนี้</a>`);
+  else if (s.status === 'rented') show(`ช่อง ${s.slot_id} มีผู้เช่าแล้ว`, '<p>ผู้เช่ากำลังเตรียมสินค้า เลือกช่องอื่นไปก่อน</p>');
   else if (s.status === 'sold_out') show(`${s.name} หมดแล้ว`, '<p>เลือกสินค้าช่องอื่น หรือรอเจ้าของมาเติมของ</p>');
   else if (!online) show('เชื่อมต่อร้านไม่ได้', '<p>รีเฟรชหน้าอีกครั้งเพื่อดูสินค้าและราคาล่าสุด</p>');
   else show(`ช่อง ${s.slot_id} ปิดซ่อม`, '<p>เลือกสินค้าช่องอื่นได้ตามปกติ</p>');
@@ -415,11 +418,11 @@ if (sample) {
 }
 
 const biggest = Math.max(...plans.map(p => p.slots));
-$('from').textContent = `เริ่ม ${baht(Math.min(...plans.map(p => p.price)))} ต่อเดือน (ราคาตัวอย่าง)`;
+$('from').textContent = `เริ่ม ${baht(Math.min(...plans.map(p => p.price)))} ต่อช่อง ต่อ 30 วัน`;
 $('planList').innerHTML = plans.map(p => `<label class="plan"><input type="radio" name="plan" value="${esc(p.id)}" ${p.id === data.default_plan ? 'checked' : ''}>
   <span class="map" aria-hidden="true">${Array.from({length: biggest}, (_, i) => `<i${i < p.slots ? ' class="on"' : ''}></i>`).join('')}</span>
-  <span><span class="plan-name">${esc(p.name)}</span><br>${p.slots} ช่องขาย${p.fit ? `<br>${esc(p.fit)}` : ''}</span>
-  <span class="plan-price">${baht(p.price)}<small>ต่อเดือน<br>${esc(p.term)}</small></span>
+  <span><span class="plan-name">${esc(p.name)}</span>${p.fit ? `<br>${esc(p.fit)}` : ''}</span>
+  <span class="plan-price">${baht(p.price)}<small>ต่อ 30 วัน</small></span>
   <span class="plan-pick"></span></label>`).join('');
 
 function compare() {
@@ -436,7 +439,7 @@ function compare() {
   $('wageBar').style.width = wage * scale + '%';
   $('planBar').style.width = plan.price * scale + '%';
   $('shopSum').textContent = baht(shop);
-  $('planLabel').textContent = `VendHub แพ็กเกจ${plan.name}`;
+  $('planLabel').textContent = `VendHub ${plan.name}`;
   $('planSum').textContent = baht(plan.price);
   $('answer').textContent = saving > 0 ? `VendHub ถูกกว่าเดือนละ ${baht(saving)}`
     : saving < 0 ? `VendHub แพงกว่าเดือนละ ${baht(-saving)}` : 'ค่าใช้จ่ายเท่ากัน';

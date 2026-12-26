@@ -17,20 +17,19 @@
 <body class="shop">
 <nav class="wrap" aria-label="เมนูหลัก">
   <a class="logo" href="./">VendHub</a>
-  <a href="./#plans">เช่าช่องขาย</a>
+  <a href="tenant.html">เช่าช่องขาย</a>
 </nav>
 <main class="wrap kiosk">
   <div class="rig"><canvas id="view-machine" aria-hidden="true"></canvas></div>
   <section class="panel" id="panel" aria-live="polite"><h1>กำลังโหลดสินค้า</h1><noscript>เปิด JavaScript เพื่อซื้อสินค้า</noscript></section>
 </main>
 <script type="module">
-import {$, baht, esc, icon, getSlots, getShop, createOrder, getOrder, cancelOrder, sendSlip, promptpay} from './shop.js';
+import {$, baht, esc, icon, getSlots, getShop, createOrder, getOrder, cancelOrder, sendSlip, promptpay, slipForm, pickSlip, payBox, drawQr} from './shop.js';
 
 const KEEP = 'vendhub-order', panel = $('panel');
 let slots = [], shop = null, chosen = null, qty = 1, order = null, stage = null, slip = null, clock = 0, busy = false;
 
 const find = id => slots.find(s => s.slot_id === id);
-const phone = n => `${n.slice(0, 3)}-${n.slice(3, 6)}-${n.slice(6)}`;
 function show(html, focus = true) {
   clearInterval(clock);
   panel.innerHTML = html;
@@ -55,7 +54,7 @@ function showMenu(focus) {
   show(`<h1>เลือกสินค้าในตู้</h1>
     ${shop.open ? '' : '<p class="system">ร้านปิดรับออเดอร์อยู่ ดูสินค้าได้ แต่ยังสั่งซื้อไม่ได้</p>'}
     ${goods.length ? `<div class="menu">${goods.map(s => `<button type="button" class="item" data-slot="${esc(s.slot_id)}" ${s.status === 'available' && shop.open ? '' : 'disabled'}>
-      ${icon(s.icon)}<b>${esc(s.name)}</b><strong>${baht(s.price)}</strong><small>ช่อง ${esc(s.slot_id)} ${s.status === 'available' ? `เหลือ ${s.stock_count}` : 'หมด'}</small></button>`).join('')}</div>`
+      ${icon(s.icon)}<b>${esc(s.name)}</b><strong>${baht(s.price)}</strong><small>ช่อง ${esc(s.slot_id)} ${s.status === 'available' ? `เหลือ ${s.stock_count}` : 'หมด'}${s.seller ? `<br>โดย ${esc(s.seller)}` : ''}</small></button>`).join('')}</div>`
       : '<p>ตอนนี้ยังไม่มีสินค้าในตู้ กลับมาดูใหม่ภายหลัง</p>'}`, focus);
 }
 function showItem(s) {
@@ -64,16 +63,12 @@ function showItem(s) {
   stage?.update(slots, s);
   const most = Math.min(5, s.stock_count);
   show(`<h1>${esc(s.name)}</h1>
-    <div class="chosen">${icon(s.icon)}<div><p>ช่อง ${esc(s.slot_id)}</p><strong>${baht(s.price)}</strong><p>เหลือ ${s.stock_count} ชิ้น</p></div></div>
+    <div class="chosen">${icon(s.icon)}<div><p>ช่อง ${esc(s.slot_id)}${s.seller ? ` โดย ${esc(s.seller)}` : ''}</p><strong>${baht(s.price)}</strong><p>เหลือ ${s.stock_count} ชิ้น</p></div></div>
     <div class="qty" role="group" aria-label="จำนวน"><button type="button" data-do="less" aria-label="ลดจำนวน" ${qty <= 1 ? 'disabled' : ''}>−</button><output>${qty}</output><button type="button" data-do="more" aria-label="เพิ่มจำนวน" ${qty >= most ? 'disabled' : ''}>+</button></div>
     <p class="total"><span>รวม</span><strong>${baht(s.price * qty)}</strong></p>
     <p class="error" role="alert"></p>
     <div class="actions"><button type="button" class="btn" data-do="order">จ่ายด้วย PromptPay</button><button type="button" class="plain" data-do="menu">เลือกสินค้าอื่น</button></div>`);
 }
-const slipForm = `<label class="drop"><input type="file" id="slip" accept="image/jpeg,image/png,image/webp"><span id="slipName">เลือกรูปสลิป</span></label>
-  <p class="error" role="alert"></p>
-  <button type="button" class="btn" data-do="slip" disabled>ส่งสลิป</button>
-  <p class="fine">เจ้าของร้านเท่านั้นที่เห็นสลิป ใช้ตรวจการจ่ายเงินของออเดอร์นี้ รองรับ JPG, PNG, WebP ไม่เกิน 5 MB</p>`;
 const summary = () => `ออเดอร์ #${order.no} ${esc(order.item_name)} ${order.qty} ชิ้น`;
 
 function showOrder() {
@@ -83,10 +78,10 @@ function showOrder() {
   ({
     awaiting_payment() {
       show(`<h1>สแกนจ่าย ${baht(order.amount)}</h1><p>${summary()} เหลือเวลา <b id="left"></b></p>
-        <div class="pay"><div class="qr"><canvas id="qr" role="img" aria-label="QR PromptPay ยอด ${baht(order.amount)}"></canvas><p>พร้อมเพย์ ${phone(shop.promptpay)}<br>${baht(order.amount)}</p></div>
+        <div class="pay">${payBox(order.amount, shop.promptpay)}
         <div style="display:grid;gap:14px;align-content:start"><ol class="steps"><li>สแกน QR ด้วยแอปธนาคาร หรือ <a id="saveQr" download="vendhub-${order.no}.png">บันทึก QR</a> แล้วเปิดจากแอป</li><li>ตรวจยอดและชื่อผู้รับ แล้วโอน</li><li>ส่งรูปสลิปที่นี่</li></ol>${slipForm}</div></div>
         <div class="actions"><button type="button" class="plain" data-do="cancel">ยกเลิกออเดอร์</button></div>`);
-      drawQr(promptpay(shop.promptpay, order.amount));
+      drawQr($('qr'), promptpay(shop.promptpay, order.amount), $('saveQr'));
       const tick = () => {
         const left = Math.max(0, Math.round((new Date(order.expires_at) - Date.now()) / 1000));
         $('left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} นาที`;
@@ -117,17 +112,6 @@ function showOrder() {
     },
     cancelled: finish,
   })[order.status]();
-}
-function drawQr(text) {
-  const qr = qrcode(0, 'M'), cell = 10, edge = 4;
-  qr.addData(text);
-  qr.make();
-  const n = qr.getModuleCount(), c = $('qr'), g = c.getContext('2d');
-  c.width = c.height = (n + edge * 2) * cell;
-  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#000';
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect((x + edge) * cell, (y + edge) * cell, cell, cell);
-  $('saveQr').href = c.toDataURL('image/png');
 }
 
 /* ---------- Flow ---------- */
@@ -189,16 +173,7 @@ panel.addEventListener('click', e => {
 });
 panel.addEventListener('change', e => {
   if (e.target.id !== 'slip') return;
-  const file = e.target.files[0], error = panel.querySelector('.error'), send = panel.querySelector('[data-do=slip]');
-  if (!file) return;
-  slip = null;
-  error.textContent = !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ? 'ไฟล์นี้ไม่ใช่รูป JPG, PNG หรือ WebP' : file.size > 5242880 ? 'รูปใหญ่เกิน 5 MB เลือกรูปที่เล็กลง' : '';
-  if (!error.textContent) slip = file;
-  send.disabled = !slip;
-  const img = new Image();
-  img.alt = 'ตัวอย่างสลิปที่เลือก';
-  img.src = slip ? URL.createObjectURL(slip) : '';
-  $('slipName').replaceChildren(...(slip ? [img, 'เปลี่ยนรูป'] : ['เลือกรูปสลิป']));
+  slip = pickSlip(e.target, panel);
 });
 
 try {

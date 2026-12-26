@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผู้เช่าช่อง | VendHub</title>
+<meta name="description" content="เช่าช่องในตู้ VendHub ตั้งราคา เติมสต็อก และดูยอดขายของคุณ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath fill=%27%23fcee0a%27 d=%27M0 0h32v24l-8 8H0z%27/%3E%3Cpath d=%27M6 7h5l5 13 5-13h5l-8 19h-4z%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shop.css">
+<script src="qrcode.js"></script>
+</head>
+<body class="admin">
+<nav class="wrap" aria-label="เมนูหลัก">
+  <a class="logo" href="./">VendHub</a>
+  <a href="shop.html">หน้าร้าน</a>
+  <button type="button" class="plain" id="signOut" hidden>ออกจากระบบ</button>
+</nav>
+<main class="wrap">
+  <form class="login" id="login" hidden>
+    <h1 id="loginTitle">เช่าช่องขายในตู้</h1>
+    <p id="offer"></p>
+    <label>อีเมล<input type="email" name="email" autocomplete="username" required></label>
+    <label>รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)<input type="password" name="password" minlength="8" autocomplete="current-password" required></label>
+    <p class="error" role="alert" id="loginError"></p>
+    <div class="actions"><button class="btn" value="up">สมัครผู้เช่า</button><button class="plain" value="in">เข้าสู่ระบบ</button></div>
+    <p class="fine">จดรหัสผ่านไว้ ระบบยังส่งอีเมลกู้รหัสผ่านไม่ได้</p>
+  </form>
+  <div id="desk" hidden>
+    <p class="error" role="alert" id="deskError"></p>
+    <section id="pending" hidden></section>
+    <section><h1>ช่องของฉัน</h1><div class="review" id="mine" style="margin-top:16px"></div></section>
+    <section id="rentBox"><h2>เช่าช่องใหม่</h2><form class="bar" id="rentForm">
+      <label>ช่องว่าง<select name="slot" required></select></label>
+      <label>ชื่อร้านที่ลูกค้าเห็น<input name="shop" maxlength="40" required></label>
+      <label>จะขายอะไร<input name="goods" maxlength="200" required></label>
+      <label>เบอร์ PromptPay รับเงินค่าขาย<input name="phone" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" title="เบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 0" required></label>
+      <button class="btn" id="rentButton">ขอเช่า</button></form>
+      <p class="fine" style="margin-top:12px">เจ้าของตู้เป็นผู้อนุมัติ และเห็นชื่อร้าน สินค้า กับเบอร์ของคุณ ถ้าไม่อนุมัติ เจ้าของตู้ต้องโอนค่าเช่าคืน</p></section>
+    <section><h2>รายได้รอรับ <span id="balance"></span></h2><p class="fine">เงินจากลูกค้าเข้าบัญชีเจ้าของตู้ก่อน แล้วเจ้าของตู้โอนให้คุณตามยอดนี้</p><div class="tablebox"><table id="sales"></table></div></section>
+    <section><h2>เงินที่ได้รับแล้ว</h2><div class="tablebox"><table id="payouts"></table></div></section>
+  </div>
+</main>
+<script type="module">
+import {$, baht, esc, icon, ICONS, options, when, getSlots, getShop, account, tenant, promptpay, slipForm, pickSlip, payBox, drawQr} from './shop.js';
+let desk = null, shop = null, seen = '', timer = 0, slip = null, busy = false;
+const wanted = new URLSearchParams(location.search).get('slot');
+
+function gate(message = '') {
+  clearInterval(timer);
+  account.signOut();
+  seen = '';
+  $('login').hidden = false;
+  $('desk').hidden = $('signOut').hidden = true;
+  $('loginError').textContent = message;
+}
+const report = err => err.signedOut ? gate(err.message) : void ($('deskError').textContent = err.message, $('deskError').scrollIntoView({block: 'center'}));
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  $('deskError').textContent = '';
+  try { await task(); } catch (err) { report(err); } finally { busy = false; }
+}
+async function open() {
+  await load();
+  $('login').hidden = true;
+  $('desk').hidden = $('signOut').hidden = false;
+  clearInterval(timer);
+  timer = setInterval(() => { if (!document.hidden && !busy) load().catch(report); }, 10000);
+}
+
+/* ---------- Screens ---------- */
+async function load() {
+  const [next, slots, rules] = await Promise.all([tenant.desk(), getSlots(), getShop()]);
+  const vacant = slots.filter(s => s.status === 'vacant').map(s => s.slot_id), now = JSON.stringify([next, vacant, rules]);
+  if (now === seen) return;
+  const before = desk;
+  [seen, desk, shop] = [now, next, rules];
+  showPending(before);
+  showMine(before);
+  const f = $('rentForm'), pending = ['awaiting_payment', 'awaiting_review'].includes(desk.rental?.status), chosen = f.slot.value || wanted;
+  f.slot.innerHTML = options(Object.fromEntries(vacant.map(id => [id, id])), chosen);
+  $('rentButton').textContent = vacant.length ? `ขอเช่า ${baht(shop.rent)} ต่อ 30 วัน` : 'ไม่มีช่องว่าง';
+  $('rentButton').disabled = !vacant.length || pending;
+  if (desk.rental) for (const [field, key] of [['shop', 'shop_name'], ['goods', 'goods'], ['phone', 'promptpay']]) f[field].value ||= desk.rental[key];
+  $('balance').textContent = baht(desk.balance);
+  $('sales').innerHTML = desk.sales.length ? `<thead><tr><th>ออเดอร์</th><th>สินค้า</th><th>ช่อง</th><th>ยอด</th><th>เงินเข้าเมื่อ</th></tr></thead><tbody>${desk.sales.map(o => `<tr><td>#${o.no}</td><td>${esc(o.item_name)} ${o.qty} ชิ้น</td><td>${esc(o.slot_id)}</td><td>${baht(o.amount)}</td><td>${when(o.reviewed_at)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ยังไม่มียอดขาย</td></tr></tbody>';
+  $('payouts').innerHTML = desk.payouts.length ? `<tbody>${desk.payouts.map(p => `<tr><td>${when(p.created_at)}</td><td>${baht(p.amount)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ยังไม่มีการโอน</td></tr></tbody>';
+}
+function showPending(before) {
+  const r = desk.rental, box = $('pending');
+  // leave a chosen slip alone while nothing about the request has changed
+  if (before && JSON.stringify(before.rental) === JSON.stringify(r) && box.innerHTML) return;
+  slip = null;
+  const title = r && `ช่อง ${esc(r.slot_id)} (${esc(r.shop_name)})`;
+  box.innerHTML = {
+    awaiting_payment: () => `<h1>จ่ายค่าเช่า ${baht(r.amount)}</h1><p>${title} จ่ายก่อน ${when(r.expires_at)}</p>
+      <div class="pay" style="margin-top:16px">${payBox(r.amount, shop.promptpay)}<div style="display:grid;gap:14px;align-content:start"><ol class="steps"><li>สแกน QR ด้วยแอปธนาคาร หรือ <a id="saveQr" download="vendhub-rent-${r.no}.png">บันทึก QR</a> แล้วเปิดจากแอป</li><li>ตรวจยอดและชื่อผู้รับ แล้วโอน</li><li>ส่งรูปสลิปที่นี่</li></ol>${slipForm}</div></div>
+      <button type="button" class="plain" data-do="cancel">ยกเลิกคำขอ</button>`,
+    awaiting_review: () => `<h1>รอเจ้าของตู้อนุมัติ</h1><p>${title}</p><p class="system">ระบบชำระเงิน: ได้รับสลิปค่าเช่าแล้ว ยังไม่ยืนยันยอดเงิน</p>`,
+    rejected: () => `<h1>คำขอเช่ายังไม่ผ่าน</h1><p>${title}</p><p class="system">ระบบชำระเงิน: ${esc(r.note || 'เจ้าของตู้ตรวจไม่พบยอดเงินนี้')}</p><p>ถ้าสลิปผิด ส่งใบที่ถูกต้องอีกครั้ง</p>${slipForm}`,
+    expired: () => `<h1>หมดเวลาจ่ายค่าเช่า</h1><p>${title} อย่าโอนด้วย QR เดิม</p><p>ถ้าโอน ${baht(r.amount)} ไปแล้ว ส่งสลิปได้ที่นี่ ถ้ายังไม่ได้โอน ขอเช่าใหม่ด้านล่าง</p>${slipForm}`,
+  }[r?.status]?.() ?? '';
+  box.hidden = !box.innerHTML;
+  if (r?.status === 'awaiting_payment') drawQr($('qr'), promptpay(shop.promptpay, r.amount), $('saveQr'));
+}
+function showMine(before) {
+  if (before && JSON.stringify(before.slots) === JSON.stringify(desk.slots) && $('mine').innerHTML) return;
+  $('mine').innerHTML = desk.slots.map(s => {
+    const days = Math.max(0, Math.ceil((new Date(s.ends_at) - Date.now()) / 864e5));
+    return `<form class="order" data-slot="${esc(s.slot_id)}" data-was="${s.stock_count}"><h3>ช่อง ${esc(s.slot_id)} ${{rented: 'ยังไม่ได้ลงขาย', available: 'กำลังขาย', sold_out: 'ของหมด', error: 'เจ้าของตู้ปิดอยู่'}[s.status] ?? ''}</h3>
+      <p>เช่าถึง ${when(s.ends_at)} เหลือ ${days} วัน</p>
+      <label>ชื่อสินค้า<input name="item" maxlength="60" value="${esc(s.name ?? '')}" required></label>
+      <label>รูป<select name="icon">${options(ICONS, s.icon)}</select></label>
+      <label>ราคา (บาท)<input name="price" type="number" min="1" max="50000" step="1" value="${s.price ?? ''}" required></label>
+      <label>จำนวนที่มีในช่องจริง<input name="stock" type="number" min="0" max="999" step="1" value="${s.stock_count}" required></label>
+      <div class="actions"><button class="btn">บันทึก</button><button type="button" class="plain" data-do="renew">ต่ออายุ 30 วัน ${baht(shop.rent)}</button><span role="status"></span></div></form>`;
+  }).join('') || '<p>ยังไม่มีช่องที่เช่า เลือกช่องว่างด้านล่างเพื่อเริ่มขาย</p>';
+}
+
+/* ---------- Actions ---------- */
+$('login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, up = e.submitter?.value !== 'in';
+  if (busy) return;
+  busy = true;
+  $('loginError').textContent = '';
+  try {
+    await account[up ? 'signUp' : 'signIn'](f.email.value, f.password.value);
+    await open();
+    f.reset();
+  } catch (err) { gate(err.message); }
+  busy = false;
+});
+$('signOut').addEventListener('click', () => gate());
+$('rentForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  run(async () => { await tenant.rent(f.slot.value, f.shop.value, f.goods.value, f.phone.value); await load(); scrollTo(0, 0); });
+});
+$('mine').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  run(async () => {
+    try { await tenant.save(f.dataset.slot, +f.dataset.was, f.item.value, f.icon.value, +f.price.value, +f.stock.value); }
+    finally { desk = {...desk, slots: null}; seen = ''; await load(); }
+    $('mine').querySelector(`[data-slot="${f.dataset.slot}"] [role=status]`).textContent = 'บันทึกแล้ว';
+  });
+});
+$('mine').addEventListener('click', e => {
+  if (e.target.dataset.do !== 'renew') return;
+  const s = desk.slots.find(x => x.slot_id === e.target.closest('form').dataset.slot);
+  run(async () => { await tenant.rent(s.slot_id, s.shop_name, s.goods, s.promptpay); await load(); scrollTo(0, 0); });
+});
+$('pending').addEventListener('change', e => { if (e.target.id === 'slip') slip = pickSlip(e.target, $('pending')); });
+$('pending').addEventListener('click', e => {
+  const what = e.target.dataset.do, id = desk?.rental?.id;
+  if (what === 'cancel' && confirm('ยกเลิกคำขอเช่านี้? ถ้าโอนเงินแล้ว ให้ส่งสลิปแทน')) run(async () => { await tenant.cancel(id); await load(); });
+  if (what === 'slip' && slip) run(async () => {
+    e.target.disabled = true;
+    try { await tenant.sendSlip(id, slip); await load(); } finally { e.target.disabled = false; }
+  });
+});
+
+getShop().then(s => { $('offer').textContent = `ช่องละ ${baht(s.rent)} ต่อ 30 วัน ตั้งราคาเอง เห็นยอดขายของคุณทันทีที่เจ้าของตู้ยืนยันเงิน`; }, () => {});
+if (account.signedIn()) open().catch(err => gate(err.message)); else gate();
+</script>
+</body>
+</html>

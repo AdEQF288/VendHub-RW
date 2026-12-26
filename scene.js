@@ -221,7 +221,7 @@ function machineModel(slots) {
     current.forEach((slot, i) => {
       const c = cells[i];
       c.ring.visible = slot === selected;
-      const text = `${slot.slot_id} ${{available: '฿' + slot.price, sold_out: 'หมด', vacant: 'ให้เช่า', error: 'ปิดซ่อม'}[slot.status]}`;
+      const text = `${slot.slot_id} ${{available: '฿' + slot.price, sold_out: 'หมด', vacant: 'ให้เช่า', rented: 'มีผู้เช่า', error: 'ปิดซ่อม'}[slot.status]}`;
       if (text !== c.text) {
         if (c.label) dispose(c.label);
         const color = {available: '#000', error: '#fff'}[slot.status] ?? '#02d7f2', background = {available: '#fcee0a', error: '#c8102e'}[slot.status] ?? '#0c0c12';
