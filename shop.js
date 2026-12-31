@@ -100,6 +100,7 @@ export const owner = {
   reviewRental: (id, approve, note) => rpc('review_rental', {p_id: id, p_approve: approve, p_note: note}, true),
   balances: () => rpc('tenant_balances', {}, true),
   payout: (id, amount) => rpc('record_payout', {p_tenant: id, p_amount: amount}, true),
+  sheetKey: () => rpc('new_sheet_key', {}, true),
   collected: id => rpc('mark_collected', {p_id: id}, true),
   // an update that matches no row means the rules refused it
   async save(table, filter, body) {

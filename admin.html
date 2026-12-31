@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>เจ้าของร้าน | VendHub</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath fill=%27%23fcee0a%27 d=%27M0 0h32v24l-8 8H0z%27/%3E%3Cpath d=%27M6 7h5l5 13 5-13h5l-8 19h-4z%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +39,17 @@
       <label>เบอร์ PromptPay<input name="promptpay" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" title="เบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 0" required></label>
       <label>ค่าเช่าช่อง (บาทต่อ 30 วัน)<input name="rent" type="number" min="1" max="50000" step="1" required></label>
       <button class="btn">บันทึก</button><span role="status"></span></form></section>
-    <section><h2>QR ติดหน้าตู้</h2><p class="fine" style="margin-bottom:12px">ลูกค้าสแกนด้วยมือถือเพื่อเปิดหน้าร้าน QR นี้ไม่ใช่ QR จ่ายเงิน</p><div class="qr" style="width:max-content"><canvas id="poster" role="img" aria-label="QR เปิดหน้าร้าน"></canvas><p>สแกนเพื่อซื้อ</p></div><p style="margin-top:12px"><a id="posterSave" download="vendhub-machine-qr.png">บันทึกรูป QR</a></p></section>
+    <section><h2>QR ติดหน้าตู้</h2><p class="fine">ลูกค้าหรือคนที่อยากเช่าสแกนด้วยมือถือเพื่อเปิดเว็บ QR เหล่านี้ไม่ใช่ QR จ่ายเงิน</p><div class="posters">
+      <figure class="qr"><canvas id="poster" role="img" aria-label="QR เปิดหน้าร้าน"></canvas><figcaption>สแกนเพื่อซื้อ<a id="posterSave" download="vendhub-shop-qr.png">บันทึกรูป</a></figcaption></figure>
+      <figure class="qr"><canvas id="rentPoster" role="img" aria-label="QR เปิดหน้าสมัครผู้เช่า"></canvas><figcaption>สแกนเพื่อเช่าช่อง<a id="rentPosterSave" download="vendhub-tenant-qr.png">บันทึกรูป</a></figcaption></figure></div></section>
+    <section><h2>Google Sheets</h2><p class="fine">คัดลอกออเดอร์ การเช่า และยอดค้างจ่ายลงชีตของคุณทุก 5 นาที</p><ol class="steps">
+      <li>สร้าง Google Sheet ใหม่ เปิด <b>ส่วนขยาย &gt; Apps Script</b> แล้ววาง <button type="button" class="plain" data-copy="Code.gs">คัดลอก Code.gs</button> แทนโค้ดเดิม</li>
+      <li>กด + เลือก HTML ตั้งชื่อ <b>Index</b> แล้ววาง <button type="button" class="plain" data-copy="Index.html">คัดลอก Index.html</button> แทนโค้ดเดิม แล้วบันทึกทั้งสองไฟล์</li>
+      <li><button type="button" class="btn" id="sheetKey">สร้างรหัสเชื่อมต่อ</button> <code id="sheetKeyText"></code> รหัสใหม่ทำให้รหัสเดิมใช้ไม่ได้ อย่าส่งรหัสนี้ให้ใคร</li>
+      <li>รีเฟรชชีต เลือกเมนู <b>VendHub &gt; เชื่อมต่อร้าน</b> แล้ววางรหัส</li>
+      <li>ใน Apps Script กด <b>Deploy &gt; New deployment &gt; Web app</b> เลือก Execute as: <b>Me</b> และ Who has access: <b>Only myself</b> แล้ววางลิงก์ที่ได้ด้านล่าง</li></ol>
+      <form class="bar" id="sheetForm"><label>ลิงก์ Web app<input name="url" type="url" pattern="https://script\.google\.com/.+/exec" title="ลิงก์ขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec" required></label><button class="btn">สร้าง QR</button><span role="status" id="sheetNote"></span></form>
+      <div class="posters"><figure class="qr" id="sheetQr" hidden><canvas id="sheetPoster" role="img" aria-label="QR เปิดหน้ายอดขาย"></canvas><figcaption>ยอดขายสำหรับเจ้าของตู้<a id="sheetPosterSave" download="vendhub-sheet-qr.png">บันทึกรูป</a></figcaption></figure></div></section>
     <section><h2>สินค้าในตู้</h2><div class="tablebox"><table class="stock"><thead><tr><th>ช่อง</th><th>สถานะ</th><th>ชื่อสินค้า</th><th>รูป</th><th>ราคา (บาท)</th><th>จำนวน</th><th></th></tr></thead><tbody id="stock"></tbody></table></div></section>
     <section><h2>ประวัติล่าสุด</h2><div class="tablebox"><table id="history"></table></div></section>
   </div>
@@ -53,6 +66,7 @@ function report(err) {
 function gate() {
   clearInterval(timer);
   account.signOut();
+  $('sheetKeyText').textContent = '';
   $('login').hidden = false;
   $('desk').hidden = $('signOut').hidden = true;
 }
@@ -166,7 +180,34 @@ $('stock').addEventListener('click', async e => {
   } catch (err) { report(err); }
 });
 
+/* ---------- QR codes and Google Sheets ---------- */
 drawQr($('poster'), new URL('shop.html', location.href).href, $('posterSave'));
+drawQr($('rentPoster'), new URL('tenant.html', location.href).href, $('rentPosterSave'));
+function showSheetQr(url) {
+  $('sheetForm').url.value = url;
+  $('sheetQr').hidden = false;
+  drawQr($('sheetPoster'), url, $('sheetPosterSave'));
+}
+if (localStorage.getItem('vendhub-sheet')) showSheetQr(localStorage.getItem('vendhub-sheet')); // kept in this browser only
+$('sheetForm').addEventListener('submit', e => {
+  e.preventDefault();
+  localStorage.setItem('vendhub-sheet', e.target.url.value);
+  showSheetQr(e.target.url.value);
+});
+$('sheetKey').addEventListener('click', async () => {
+  try { $('sheetKeyText').textContent = await owner.sheetKey(); } catch (err) { report(err); }
+});
+$('desk').addEventListener('click', async e => {
+  const file = e.target.dataset.copy;
+  if (!file) return;
+  try {
+    const res = await fetch(`appscript/${file}`);
+    if (!res.ok) throw 0;
+    await navigator.clipboard.writeText(await res.text());
+    e.target.textContent = `คัดลอก ${file} แล้ว`;
+  } catch { report(new Error(`คัดลอก ${file} ไม่ได้ เปิดไฟล์จากโฟลเดอร์ appscript ใน GitHub แทน`)); }
+});
+
 if (account.signedIn()) open().catch(err => { gate(); $('loginError').textContent = err.message; }); else gate();
 </script>
 </body>

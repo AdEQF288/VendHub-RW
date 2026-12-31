@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<base target="_blank">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#f4f4f8;font:400 1rem/1.6 "IBM Plex Sans Thai",Tahoma,sans-serif;padding:20px;max-width:900px;margin:auto}
+h1,h2,b{font-family:"Chakra Petch",Tahoma,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h2{margin:32px 0 10px;font-size:1.3rem}
+button,.btn{font:600 1rem "IBM Plex Sans Thai",Tahoma,sans-serif;min-height:44px;padding:9px 18px;border:0;background:#fcee0a;color:#000;cursor:pointer;text-decoration:none;display:inline-block;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #02d7f2;outline-offset:-3px}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin:20px 0}
+.sums p{background:#17171f;padding:14px 16px}
+.sums b{display:block;font-size:1.7rem;line-height:1.3;color:#fcee0a}
+.box{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #3a3a48;white-space:nowrap}
+#note{min-height:1.6em;color:#b4b4c4}
+#note.bad{color:#ff8296}
+</style>
+</head>
+<body>
+<header><h1>ยอดขาย VendHub</h1><button id="again">โหลดใหม่</button></header>
+<p id="note" role="status">กำลังโหลด</p>
+<main id="main" hidden>
+  <div class="sums" id="sums"></div>
+  <a class="btn" href="https://adeqf288.github.io/VendHub-RW/admin.html">เปิดหน้าเจ้าของตู้</a>
+  <h2>ออเดอร์ล่าสุด</h2><div class="box"><table id="orders"></table></div>
+  <h2>ค้างจ่ายผู้เช่า</h2><div class="box"><table id="owed"></table></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), baht = n => '฿' + Number(n).toLocaleString('th-TH');
+const STATUS = {awaiting_payment: 'รอจ่ายเงิน', awaiting_review: 'รอตรวจสลิป', paid: 'รอส่งของ', collected: 'ส่งของแล้ว', rejected: 'สลิปไม่ผ่าน', expired: 'หมดเวลาจ่าย', cancelled: 'ยกเลิก'};
+// textContent only: product and shop names are written by tenants
+function table(el, rows, empty) {
+  el.replaceChildren(...(rows.length ? rows : [[empty]]).map(cells => {
+    const tr = document.createElement('tr');
+    tr.append(...cells.map(c => Object.assign(document.createElement('td'), {textContent: c})));
+    return tr;
+  }));
+}
+function show(d) {
+  const today = new Date().toDateString(), month = Date.now() - 30 * 864e5, sum = list => list.reduce((n, o) => n + o.amount, 0);
+  const paid = d.orders.filter(o => o.status === 'paid' || o.status === 'collected');
+  const waiting = d.orders.concat(d.rentals).filter(o => o.status === 'awaiting_review').length;
+  $('sums').replaceChildren(...[
+    ['ขายวันนี้', baht(sum(paid.filter(o => new Date(o.reviewed_at).toDateString() === today)))],
+    ['ขาย 30 วันล่าสุด', baht(sum(paid.filter(o => new Date(o.reviewed_at) > month)))],
+    ['สลิปรอตรวจ', waiting],
+    ['ค้างจ่ายผู้เช่า', baht(d.balances.reduce((n, b) => n + b.balance, 0))],
+  ].map(([label, value]) => {
+    const p = document.createElement('p');
+    p.append(label, Object.assign(document.createElement('b'), {textContent: value}));
+    return p;
+  }));
+  table($('orders'), d.orders.slice(-20).reverse().map(o => ['#' + o.no, o.item_name + ' ' + o.qty + ' ชิ้น', baht(o.amount), STATUS[o.status] || o.status, o.seller || 'เจ้าของตู้', new Date(o.created_at).toLocaleString('th-TH', {dateStyle: 'short', timeStyle: 'short'})]), 'ยังไม่มีออเดอร์');
+  table($('owed'), d.balances.map(b => [b.shop_name, baht(b.balance)]), 'ยังไม่มีผู้เช่า');
+  $('main').hidden = false;
+  note('อัปเดต ' + new Date().toLocaleTimeString('th-TH', {timeStyle: 'short'}));
+}
+function note(text, bad) { $('note').textContent = text; $('note').className = bad ? 'bad' : ''; $('again').disabled = false; }
+function load() {
+  $('again').disabled = true;
+  google.script.run.withSuccessHandler(show).withFailureHandler(e => note(e.message, true)).getSummary();
+}
+$('again').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>
