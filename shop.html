@@ -12,32 +12,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="shop.css?v=2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script src="qrcode.js"></script>
 </head>
 <body class="shop">
 <nav class="wrap" aria-label="เมนูหลัก">
   <a class="logo" href="./">VendHub</a>
-  <a href="tenant.html">เช่าช่องขาย</a>
+  <a href="shop.html" aria-current="page">ซื้อสินค้า</a>
+  <a href="tenant.html">เช่าช่อง</a>
 </nav>
 <main class="wrap kiosk">
   <div class="rig"><canvas id="view-machine" aria-hidden="true"></canvas></div>
   <section class="panel" id="panel" aria-live="polite"><h1>กำลังโหลดสินค้า</h1><noscript>เปิด JavaScript เพื่อซื้อสินค้า</noscript></section>
 </main>
 <script type="module">
-import {$, baht, esc, icon, getSlots, getShop, createOrder, getOrder, cancelOrder, sendSlip, promptpay, slipForm, pickSlip, payBox, drawQr, sure} from './shop.js';
+import {$, baht, esc, icon, getSlots, getShop, createOrder, getOrder, cancelOrder, sendSlip, promptpay, slipForm, pickSlip, payGuide, drawQr, sure} from './shop.js?v=2';
 
 const KEEP = 'vendhub-order', panel = $('panel');
 let slots = [], shop = null, chosen = null, qty = 1, order = null, stage = null, slip = null, clock = 0, busy = false;
 
 const find = id => slots.find(s => s.slot_id === id);
-function show(html, focus = true) {
+const STEPS = ['เลือกสินค้า', 'จ่ายและส่งสลิป', 'รอตรวจ', 'รับสินค้า'];
+function show(html, step, focus = true) {
   clearInterval(clock);
-  panel.innerHTML = html;
-  if (focus) { const h = panel.querySelector('h1'); h.tabIndex = -1; h.focus({preventScroll: true}); }
+  document.body.dataset.step = step;
+  panel.innerHTML = (step ? `<ol class="trail" aria-label="ขั้นตอนการซื้อ">${STEPS.map((s, i) => `<li ${i + 1 < step ? 'class="done"' : i + 1 === step ? 'aria-current="step"' : ''}>${s}</li>`).join('')}</ol>` : '') + html;
+  if (!focus) return;
+  const h = panel.querySelector('h1');
+  h.tabIndex = -1;
+  h.focus({preventScroll: true});
+  // the new screen starts at its top, also when the customer had scrolled down the list
+  if (panel.getBoundingClientRect().top < 0 || matchMedia('(max-width:940px)').matches) panel.scrollIntoView();
 }
-const fail = err => { const e = panel.querySelector('.error'); if (e) e.textContent = err.message; else show(`<h1>เปิดร้านไม่ได้</h1><p class="error">${esc(err.message)}</p><button class="btn" type="button" data-do="reload">ลองใหม่</button>`); };
+const fail = err => { const e = panel.querySelector('.error'); if (e) e.textContent = err.message; else show(`<h1>เปิดร้านไม่ได้</h1><p class="error">${esc(err.message)}</p><button class="btn" type="button" data-do="reload">ลองใหม่</button>`, 0); };
 async function run(task) {
   if (busy) return;
   busy = true;
@@ -52,24 +60,25 @@ async function run(task) {
 function showMenu(focus) {
   chosen = null;
   stage?.update(slots, null);
-  const goods = slots.filter(s => s.status === 'available' || s.status === 'sold_out');
+  const goods = slots.filter(s => s.status === 'available' || s.status === 'sold_out'), vacant = slots.filter(s => s.status === 'vacant').length;
   show(`<h1>เลือกสินค้าในตู้</h1>
     ${shop.open ? '' : '<p class="system">ร้านปิดรับออเดอร์อยู่ ดูสินค้าได้ แต่ยังสั่งซื้อไม่ได้</p>'}
     ${goods.length ? `<div class="menu">${goods.map(s => `<button type="button" class="item" data-slot="${esc(s.slot_id)}" ${s.status === 'available' && shop.open ? '' : 'disabled'}>
-      ${icon(s.icon)}<b>${esc(s.name)}</b><strong>${baht(s.price)}</strong><small>ช่อง ${esc(s.slot_id)} ${s.status === 'available' ? `เหลือ ${s.stock_count}` : 'หมด'}${s.seller ? `<br>โดย ${esc(s.seller)}` : ''}</small></button>`).join('')}</div>`
-      : '<p>ตอนนี้ยังไม่มีสินค้าในตู้ กลับมาดูใหม่ภายหลัง</p>'}`, focus);
+      ${icon(s.icon)}<b>${esc(s.name)}</b><strong>${baht(s.price)}</strong><small>ช่อง ${esc(s.slot_id)} ${s.status === 'available' ? `เหลือ ${s.stock_count}` : 'หมด'}${s.seller ? `<br>โดย ${esc(s.seller)}` : ''}</small></button>`).join('')}
+      ${vacant ? `<a class="item rentme" href="tenant.html"><span class="plus" aria-hidden="true">+</span><b>ช่องว่าง ${vacant} ช่อง</b><strong>${baht(shop.rent)}</strong><small>เช่าขายของคุณ 30 วัน</small></a>` : ''}</div>`
+      : '<p>ตอนนี้ยังไม่มีสินค้าในตู้ กลับมาดูใหม่ภายหลัง</p>'}`, 1, focus);
 }
-function showItem(s) {
+function showItem(s, focus) {
   chosen = s;
   qty = Math.min(qty, s.stock_count, 5);
   stage?.update(slots, s);
   const most = Math.min(5, s.stock_count);
   show(`<h1>${esc(s.name)}</h1>
-    <div class="chosen">${icon(s.icon)}<div><p>ช่อง ${esc(s.slot_id)}${s.seller ? ` โดย ${esc(s.seller)}` : ''}</p><strong>${baht(s.price)}</strong><p>เหลือ ${s.stock_count} ชิ้น</p></div></div>
-    <div class="qty" role="group" aria-label="จำนวน"><button type="button" data-do="less" aria-label="ลดจำนวน" ${qty <= 1 ? 'disabled' : ''}>−</button><output>${qty}</output><button type="button" data-do="more" aria-label="เพิ่มจำนวน" ${qty >= most ? 'disabled' : ''}>+</button></div>
-    <p class="total"><span>รวม</span><strong>${baht(s.price * qty)}</strong></p>
+    <div class="chosen">${icon(s.icon)}<div><strong>${baht(s.price)}</strong><p>ช่อง ${esc(s.slot_id)} เหลือ ${s.stock_count} ชิ้น${s.seller ? `<br>โดย ${esc(s.seller)}` : ''}</p>
+    <div class="qty" role="group" aria-label="จำนวน"><button type="button" data-do="less" aria-label="ลดจำนวน" ${qty <= 1 ? 'disabled' : ''}>−</button><output>${qty}</output><button type="button" data-do="more" aria-label="เพิ่มจำนวน" ${qty >= most ? 'disabled' : ''}>+</button></div></div></div>
     <p class="error" role="alert"></p>
-    <div class="actions"><button type="button" class="btn" data-do="order">จ่ายด้วย PromptPay</button><button type="button" class="plain" data-do="menu">เลือกสินค้าอื่น</button></div>`);
+    <div class="checkout"><p class="total"><span>รวม ${qty} ชิ้น</span><strong>${baht(s.price * qty)}</strong></p><button type="button" class="btn" data-do="order">จ่ายด้วย PromptPay</button></div>
+    <button type="button" class="plain" data-do="menu">เลือกสินค้าอื่น</button>`, 1, focus);
 }
 const summary = () => `ออเดอร์ #${order.no} ${esc(order.item_name)} ${order.qty} ชิ้น`;
 
@@ -79,14 +88,14 @@ function showOrder() {
   stage?.update(slots, chosen);
   ({
     awaiting_payment() {
-      show(`<h1>สแกนจ่าย ${baht(order.amount)}</h1><p>${summary()} เหลือเวลา <b id="left"></b></p>
-        <div class="pay">${payBox(order.amount, shop.promptpay)}
-        <div style="display:grid;gap:14px;align-content:start"><ol class="steps"><li>สแกน QR ด้วยแอปธนาคาร หรือ <a id="saveQr" download="vendhub-${order.no}.png">บันทึก QR</a> แล้วเปิดจากแอป</li><li>ตรวจยอดและชื่อผู้รับ แล้วโอน</li><li>ส่งรูปสลิปที่นี่</li></ol>${slipForm}</div></div>
-        <div class="actions"><button type="button" class="plain" data-do="cancel">ยกเลิกออเดอร์</button></div>`);
+      show(`<h1>สแกนจ่าย ${baht(order.amount)}</h1><div class="clock"><span>${summary()}</span><b id="left" role="timer" aria-live="off"></b><i id="leftBar"></i></div>
+        ${payGuide(order.amount, shop.promptpay, `vendhub-${order.no}`)}
+        <button type="button" class="plain" data-do="cancel">ยกเลิกออเดอร์</button>`, 2);
       drawQr($('qr'), promptpay(shop.promptpay, order.amount), $('saveQr'));
       const tick = () => {
         const left = Math.max(0, Math.round((new Date(order.expires_at) - Date.now()) / 1000));
-        $('left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} นาที`;
+        $('left').textContent = `เหลือ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} นาที`;
+        $('leftBar').style.transform = `scaleX(${Math.min(1, left / 900)})`; // orders are held for 15 minutes
         if (!left) { clearInterval(clock); refresh(); }
       };
       tick();
@@ -94,23 +103,23 @@ function showOrder() {
     },
     awaiting_review() {
       show(`<h1>รอเจ้าของร้านตรวจสลิป</h1><p>${summary()} ยอด ${baht(order.amount)}</p><p class="system">ระบบชำระเงิน: ได้รับสลิปแล้ว ยังไม่ยืนยันยอดเงิน</p>
-        <p>เปิดหน้านี้ไว้ รหัสรับสินค้าจะขึ้นเองเมื่อยืนยันแล้ว ปิดแล้วกลับมาดูใหม่จากเบราว์เซอร์เดิมได้</p>`);
+        <p>เปิดหน้านี้ไว้ รหัสรับสินค้าจะขึ้นเองเมื่อยืนยันแล้ว ปิดแล้วกลับมาดูใหม่จากเบราว์เซอร์เดิมได้</p>`, 3);
     },
     paid() {
-      show(`<h1>รหัสรับสินค้า</h1><p class="code">${esc(order.pickup_code)}</p><p>${summary()}</p>
+      show(`<h1>รหัสรับสินค้า</h1><div class="ticket"><p class="code">${esc(order.pickup_code)}</p><p>${summary()}</p></div>
         <p class="system">ระบบชำระเงิน: เจ้าของร้านยืนยันยอด ${baht(order.amount)} แล้ว</p><p>แสดงรหัสนี้เพื่อรับสินค้า บันทึกหน้าจอไว้ก่อนซื้อรายการใหม่</p>
-        <div class="actions"><button type="button" class="btn" data-do="finish">ซื้อรายการใหม่</button></div>`);
+        <div class="actions"><button type="button" class="btn" data-do="finish">ซื้อรายการใหม่</button></div>`, 4);
     },
     collected() {
-      show(`<h1>รับสินค้าแล้ว</h1><p>${summary()}</p><div class="actions"><button type="button" class="btn" data-do="finish">ซื้อรายการใหม่</button></div>`);
+      show(`<h1>รับสินค้าแล้ว</h1><p>${summary()}</p><div class="actions"><button type="button" class="btn" data-do="finish">ซื้อรายการใหม่</button></div>`, 5);
     },
     rejected() {
       show(`<h1>สลิปยังไม่ผ่าน</h1><p>${summary()} ยอด ${baht(order.amount)}</p><p class="system">ระบบชำระเงิน: ${esc(order.note || 'เจ้าของร้านตรวจไม่พบยอดเงินนี้')}</p><p>ถ้าโอนแล้ว ส่งสลิปที่ถูกต้องอีกครั้ง</p>${slipForm}
-        <div class="actions"><button type="button" class="plain" data-do="finish">เริ่มใหม่</button></div>`);
+        <div class="actions"><button type="button" class="plain" data-do="finish">เริ่มใหม่</button></div>`, 2);
     },
     expired() {
       show(`<h1>หมดเวลาจ่ายเงิน</h1><p>${summary()} อย่าโอนด้วย QR เดิม</p><p>ถ้าโอน ${baht(order.amount)} ไปแล้ว ส่งสลิปได้ที่นี่</p>${slipForm}
-        <div class="actions"><button type="button" class="plain" data-do="finish">ยังไม่ได้โอน เริ่มใหม่</button></div>`);
+        <div class="actions"><button type="button" class="plain" data-do="finish">ยังไม่ได้โอน เริ่มใหม่</button></div>`, 2);
     },
     cancelled: finish,
   })[order.status]();
@@ -146,11 +155,18 @@ async function refresh() {
     }
   } catch (err) { console.warn(err); } // the next round tries again
 }
+function change(by) {
+  qty += by;
+  showItem(chosen, false);
+  // the buttons were drawn again; stay on the one that was pressed unless it reached its limit
+  const [less, more] = panel.querySelectorAll('.qty button'), pressed = by < 0 ? less : more;
+  (pressed.disabled ? by < 0 ? more : less : pressed).focus();
+}
 const actions = {
   reload: () => location.reload(),
   menu: () => showMenu(),
-  less: () => { qty--; showItem(chosen); },
-  more: () => { qty++; showItem(chosen); },
+  less: () => change(-1),
+  more: () => change(1),
   finish,
   order: () => run(async () => {
     order = await createOrder(chosen.slot_id, qty);
@@ -190,7 +206,7 @@ try {
   document.addEventListener('visibilitychange', refresh);
   try {
     if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no WebGL 2');
-    const {startMachine} = await import('./scene.js');
+    const {startMachine} = await import('./scene.js?v=2');
     stage = await startMachine({slots, onPick: id => { const s = find(id); if (!order && !busy && shop.open && s.status === 'available') showItem(s); }});
     stage.update(slots, chosen);
   } catch (err) { console.error('3D ใช้ไม่ได้ แสดงเฉพาะรายการสินค้า', err); document.body.classList.add('no3d'); }

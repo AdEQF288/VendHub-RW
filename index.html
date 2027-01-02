@@ -58,6 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 nav{display:flex;align-items:center;gap:28px;padding:14px 0;font-weight:600}
 nav a{text-decoration:none;padding:8px 0}
 nav a:not(.logo):hover{text-decoration:underline;text-decoration-thickness:3px}
+nav .buy{background:var(--black);color:var(--yellow);padding:8px 18px}
 .logo{font:700 1.6rem/1.2 var(--display);margin-right:auto}
 .hero-grid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:56px;align-items:center}
 h1{font-size:clamp(2.6rem,6vw,5.2rem);line-height:1.38}
@@ -112,7 +113,7 @@ h1{animation:glitch .55s steps(1) 1}
 /* Steps: the same slot, three moments */
 .steps ol{list-style:none;padding:3px;margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--cyan)}
 .steps li{background:var(--black);display:flex;flex-direction:column}
-.stage{background:var(--cell);height:clamp(250px,46svh,440px);display:flex;align-items:center;justify-content:center;gap:22px;font:700 1.9rem/1.3 var(--display)}
+.stage{background:var(--cell);height:clamp(250px,54svh,560px);display:flex;align-items:center;justify-content:center;gap:22px;font:700 1.9rem/1.3 var(--display)}
 .stage svg{width:112px;height:138px}
 .fill{display:flex;align-items:center;gap:22px}
 .stage .empty{width:112px;height:138px;font-size:3rem}
@@ -186,6 +187,8 @@ input[type=range]{width:100%;height:44px;accent-color:#000;cursor:pointer}
 .answer{font:700 clamp(1.7rem,3.8vw,3rem)/1.35 var(--display);margin-top:20px}
 .note{margin:10px 0 24px;max-width:46em}
 footer{padding:32px 0 40px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:0 28px;margin-bottom:8px;color:var(--white);font-weight:600}
+.links a{padding:10px 0}
 
 /* 3D views */
 .view,.stage canvas{display:none}
@@ -206,7 +209,8 @@ footer{padding:32px 0 40px;color:var(--mute)}
 .has3d .slots{min-height:0;margin-top:10px}
 .has3d .slot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px;min-height:46px;padding:4px}
 .has3d .console{grid-template-columns:1fr}
-.has3d .screen{min-height:122px;padding:10px 14px}
+.has3d .screen{min-height:84px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:0 20px}
+.has3d .screen .btn{grid-area:1/2/3/3;margin:0}
 .has3d .screen p{line-height:1.4}
 .split{display:grid;gap:28px 56px}
 .has3d .split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
@@ -236,7 +240,7 @@ footer{padding:32px 0 40px;color:var(--mute)}
   .map i{height:26px}
 }
 @media(max-width:560px){
-  nav{gap:18px} nav .opt{display:none}
+  nav{gap:14px} nav a{white-space:nowrap} nav .opt{display:none} .logo{font-size:1.35rem} nav .buy{padding-inline:12px}
   .machine{padding:12px}
   .slot{padding-inline:2px}
   .slot svg,.slot .empty{width:42px;height:52px}
@@ -264,10 +268,10 @@ footer{padding:32px 0 40px;color:var(--mute)}
   <svg class="skyline" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#skyline"/></svg>
   <nav class="wrap" aria-label="เมนูหลัก">
     <a class="logo" href="./">VendHub</a>
-    <a href="shop.html">ซื้อสินค้า</a>
     <a class="opt" href="#how">วิธีเริ่มขาย</a>
-    <a href="tenant.html">ผู้เช่า</a>
     <a class="opt" href="#compare">เทียบค่าใช้จ่าย</a>
+    <a href="tenant.html">เช่าช่อง</a>
+    <a class="buy" href="shop.html">ซื้อสินค้า</a>
   </nav>
   <div class="wrap hero-grid">
     <div>
@@ -353,10 +357,10 @@ footer{padding:32px 0 40px;color:var(--mute)}
     </div>
   </section>
 </main>
-<footer><div class="wrap">VendHub เป็นงานคอนเซปต์ ได้แรงบันดาลใจด้านภาพจาก Cyberpunk 2077 และไม่มีความเกี่ยวข้องกับ CD PROJEKT RED</div></footer>
+<footer><div class="wrap"><p class="links"><a href="shop.html">ซื้อสินค้า</a><a href="tenant.html">เช่าช่อง</a><a href="admin.html">เจ้าของตู้</a></p>VendHub เป็นงานคอนเซปต์ ได้แรงบันดาลใจด้านภาพจาก Cyberpunk 2077 และไม่มีความเกี่ยวข้องกับ CD PROJEKT RED</div></footer>
 
 <script type="module">
-import {$, baht, esc, icon, getSlots, getShop} from './shop.js';
+import {$, baht, esc, icon, getSlots, getShop} from './shop.js?v=2';
 const empty = mark => `<span class="empty" aria-hidden="true">${mark}</span>`;
 const show = (title, text, action = '') => { $('screen').innerHTML = `<h3>${esc(title)}</h3>${text}${action}`; };
 
@@ -455,7 +459,7 @@ compare();
 
 if (document.documentElement.classList.contains('has3d')) {
   try {
-    const {start, PROMO} = await import('./scene.js');
+    const {start, PROMO} = await import('./scene.js?v=2');
     const chapters = [...document.querySelectorAll('#chapters button')], toggle = $('promoToggle');
     let promoPlaying = false;
     const showPromo = (time, playing) => {

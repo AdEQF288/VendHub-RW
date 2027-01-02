@@ -12,17 +12,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="shop.css?v=2">
 <script src="qrcode.js"></script>
 </head>
 <body class="admin">
 <nav class="wrap" aria-label="เมนูหลัก">
   <a class="logo" href="./">VendHub</a>
-  <a href="shop.html">หน้าร้าน</a>
+  <a href="shop.html">ดูหน้าร้าน</a>
   <button type="button" class="plain" id="signOut" hidden>ออกจากระบบ</button>
 </nav>
 <main class="wrap">
-  <form class="login" id="login" hidden>
+  <form class="login solo" id="login" hidden>
     <h1>เข้าสู่ระบบเจ้าของร้าน</h1>
     <label>อีเมล<input type="email" name="email" autocomplete="username" required></label>
     <label>รหัสผ่าน<input type="password" name="password" autocomplete="current-password" required></label>
@@ -30,18 +30,27 @@
     <button class="btn">เข้าสู่ระบบ</button>
   </form>
   <div id="desk" hidden>
+    <nav class="tabs" id="tabs" aria-label="เมนูเจ้าของตู้"><a href="#workTab">งานรอทำ <b id="todo"></b></a><a href="#stockTab">สินค้า</a><a href="#shopTab">ร้านและ QR</a><a href="#sheetTab">Google Sheets</a><a href="#pastTab">ประวัติ</a></nav>
     <p class="error" role="alert" id="deskError"></p>
-    <section><h1 id="reviewTitle">สลิปรอตรวจ</h1><p class="fine" style="margin:6px 0 18px">เทียบยอด เวลา และชื่อผู้โอนกับรายการเงินเข้าในแอปธนาคารก่อนยืนยัน รูปสลิปปลอมแปลงได้</p><div class="review" id="review"></div></section>
+    <div class="tab" id="workTab">
+    <section><h1 id="reviewTitle">สลิปรอตรวจ</h1><p class="fine">เทียบยอด เวลา และชื่อผู้โอนกับรายการเงินเข้าในแอปธนาคารก่อนยืนยัน รูปสลิปปลอมแปลงได้</p><div class="review" id="review"></div></section>
     <section><h2>รอส่งสินค้า</h2><div class="tablebox"><table id="ready"></table></div></section>
-    <section><h2>เงินค้างจ่ายผู้เช่า</h2><p class="fine" style="margin-bottom:10px">โอนในแอปธนาคารก่อน แล้วกดบันทึกยอดที่โอน</p><div class="tablebox"><table id="tenants"></table></div></section>
+    <section><h2>เงินค้างจ่ายผู้เช่า</h2><p class="fine">โอนในแอปธนาคารก่อน แล้วกดบันทึกยอดที่โอน</p><div class="tablebox"><table id="tenants"></table></div></section>
+    </div>
+    <div class="tab" id="stockTab" hidden>
+    <section><h2>สินค้าในตู้</h2><div class="tablebox"><table class="stock"><thead><tr><th>ช่อง</th><th>สถานะ</th><th>ชื่อสินค้า</th><th>รูป</th><th>ราคา (บาท)</th><th>จำนวน</th><th></th></tr></thead><tbody id="stock"></tbody></table></div></section>
+    </div>
+    <div class="tab" id="shopTab" hidden>
     <section><h2>ร้าน</h2><form class="bar" id="shopForm">
-      <label class="check"><input type="checkbox" name="open">เปิดรับออเดอร์</label>
+      <label class="check"><input type="checkbox" role="switch" name="open">เปิดรับออเดอร์</label>
       <label>เบอร์ PromptPay<input name="promptpay" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" title="เบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 0" required></label>
       <label>ค่าเช่าช่อง (บาทต่อ 30 วัน)<input name="rent" type="number" min="1" max="50000" step="1" required></label>
       <button class="btn">บันทึก</button><span role="status"></span></form></section>
     <section><h2>QR ติดหน้าตู้</h2><p class="fine">ลูกค้าหรือคนที่อยากเช่าสแกนด้วยมือถือเพื่อเปิดเว็บ QR เหล่านี้ไม่ใช่ QR จ่ายเงิน</p><div class="posters">
       <figure class="qr"><canvas id="poster" role="img" aria-label="QR เปิดหน้าร้าน"></canvas><figcaption>สแกนเพื่อซื้อ<a id="posterSave" download="vendhub-shop-qr.png">บันทึกรูป</a></figcaption></figure>
       <figure class="qr"><canvas id="rentPoster" role="img" aria-label="QR เปิดหน้าสมัครผู้เช่า"></canvas><figcaption>สแกนเพื่อเช่าช่อง<a id="rentPosterSave" download="vendhub-tenant-qr.png">บันทึกรูป</a></figcaption></figure></div></section>
+    </div>
+    <div class="tab" id="sheetTab" hidden>
     <section><h2>Google Sheets</h2><p class="fine">คัดลอกออเดอร์ การเช่า และยอดค้างจ่ายลงชีตของคุณทุก 5 นาที</p><ol class="steps">
       <li>สร้าง Google Sheet ใหม่ เปิด <b>ส่วนขยาย &gt; Apps Script</b> แล้ววาง <button type="button" class="plain" data-copy="Code.gs">คัดลอก Code.gs</button> แทนโค้ดเดิม</li>
       <li>กด + เลือก HTML ตั้งชื่อ <b>Index</b> แล้ววาง <button type="button" class="plain" data-copy="Index.html">คัดลอก Index.html</button> แทนโค้ดเดิม แล้วบันทึกทั้งสองไฟล์</li>
@@ -50,14 +59,47 @@
       <li>ใน Apps Script กด <b>Deploy &gt; New deployment &gt; Web app</b> เลือก Execute as: <b>Me</b> และ Who has access: <b>Only myself</b> แล้ววางลิงก์ที่ได้ด้านล่าง</li></ol>
       <form class="bar" id="sheetForm"><label>ลิงก์ Web app<input name="url" type="url" pattern="https://script\.google\.com/.+/exec" title="ลิงก์ขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec" required></label><button class="btn">สร้าง QR</button><span role="status" id="sheetNote"></span></form>
       <div class="posters"><figure class="qr" id="sheetQr" hidden><canvas id="sheetPoster" role="img" aria-label="QR เปิดหน้ายอดขาย"></canvas><figcaption>ยอดขายสำหรับเจ้าของตู้<a id="sheetPosterSave" download="vendhub-sheet-qr.png">บันทึกรูป</a></figcaption></figure></div></section>
-    <section><h2>สินค้าในตู้</h2><div class="tablebox"><table class="stock"><thead><tr><th>ช่อง</th><th>สถานะ</th><th>ชื่อสินค้า</th><th>รูป</th><th>ราคา (บาท)</th><th>จำนวน</th><th></th></tr></thead><tbody id="stock"></tbody></table></div></section>
+    </div>
+    <div class="tab" id="pastTab" hidden>
     <section><h2>ประวัติล่าสุด</h2><div class="tablebox"><table id="history"></table></div></section>
+    </div>
   </div>
 </main>
+<dialog id="ask" aria-labelledby="askTitle"><form method="dialog"><h2 id="askTitle"></h2><p id="askHelp"></p><label><span id="askLabel"></span><input name="value" required></label>
+  <div class="actions"><button class="btn" value="ok">ยืนยัน</button><button class="plain" value="" formnovalidate>กลับ</button></div></form></dialog>
 <script type="module">
-import {$, baht, esc, ICONS, options, when, phoneText, drawQr, getSlots, getShop, account, owner} from './shop.js';
+import {$, baht, esc, ICONS, options, when, phoneText, drawQr, getSlots, getShop, account, owner} from './shop.js?v=2';
 const pictures = new Map();
 let seen = '', timer = 0;
+
+/* ---------- Tabs and questions ---------- */
+function showTab() {
+  const tabs = [...document.querySelectorAll('.tab')], open = tabs.find(t => '#' + t.id === location.hash) ?? tabs[0];
+  tabs.forEach(t => { t.hidden = t !== open; });
+  $('tabs').querySelectorAll('a').forEach(a => a.getAttribute('href') === '#' + open.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+$('tabs').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  e.preventDefault(); // switch without the browser jumping down to the tab
+  history.replaceState(null, '', a.getAttribute('href'));
+  showTab();
+});
+addEventListener('hashchange', showTab);
+showTab();
+// Resolves to the answer, or null when the owner goes back
+function ask(title, help, label, field) {
+  const box = $('ask'), input = box.querySelector('input');
+  $('askTitle').textContent = title;
+  $('askHelp').textContent = help;
+  $('askLabel').textContent = label;
+  ['min', 'max', 'step', 'maxLength'].forEach(k => input.removeAttribute(k));
+  Object.assign(input, field);
+  box.returnValue = '';
+  box.showModal();
+  input.select();
+  return new Promise(done => box.addEventListener('close', () => done(box.returnValue ? input.value : null), {once: true}));
+}
 
 function report(err) {
   if (err.signedOut) return gate();
@@ -99,6 +141,7 @@ async function loadOrders() {
     } catch (err) { a.textContent = 'โหลดรูปสลิปไม่ได้ รีเฟรชหน้า'; }
   });
   const ready = of('paid');
+  $('todo').textContent = waiting.length + ready.length || '';
   $('ready').innerHTML = ready.length ? `<thead><tr><th>รหัส</th><th>สินค้า</th><th>ช่อง</th><th>ยืนยันเมื่อ</th><th></th></tr></thead><tbody>${ready.map(o => `<tr><td><b>${esc(o.pickup_code)}</b></td><td>#${o.no} ${esc(o.item_name)} ${o.qty} ชิ้น</td><td>${esc(o.slot_id)}</td><td>${when(o.reviewed_at)}</td><td><button type="button" class="btn" data-id="${o.id}" data-do="given">ส่งของแล้ว</button></td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ไม่มีรายการรอส่ง</td></tr></tbody>';
   $('tenants').innerHTML = tenants.length ? `<thead><tr><th>ร้าน</th><th>PromptPay</th><th>ช่อง</th><th>ค้างจ่าย</th><th></th></tr></thead><tbody>${tenants.map(t => {
     const held = rentals.filter(r => r.tenant === t.tenant && r.status === 'active'), last = rentals.find(r => r.tenant === t.tenant && r.status === 'ended');
@@ -106,9 +149,9 @@ async function loadOrders() {
   const old = of('collected', 'rejected').slice(0, 30);
   $('history').innerHTML = old.length ? `<tbody>${old.map(o => `<tr><td>#${o.no}</td><td>${esc(o.item_name)} ${o.qty} ชิ้น</td><td>${baht(o.amount)}</td><td>${o.status === 'collected' ? 'ส่งของแล้ว' : `ไม่ผ่าน ${esc(o.note ?? '')}`}</td><td>${when(o.reviewed_at)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td>ยังไม่มีประวัติ</td></tr></tbody>';
 }
-const row = s => `<td>${esc(s.slot_id)}</td><td><select name="status" aria-label="สถานะ">${options({available: 'ขาย', vacant: 'ให้เช่า', rented: 'มีผู้เช่า', error: 'ปิดซ่อม'}, s.status === 'sold_out' ? 'available' : s.status)}</select></td>
-  <td><input name="name" aria-label="ชื่อสินค้า" maxlength="60" value="${esc(s.name ?? '')}"></td><td><select name="icon" aria-label="รูป">${options(ICONS, s.icon)}</select></td>
-  <td><input name="price" aria-label="ราคา" type="number" min="1" max="50000" step="1" value="${s.price ?? ''}"></td><td><input name="stock" aria-label="จำนวน" type="number" min="0" step="1" value="${s.stock_count}" data-was="${s.stock_count}"></td>
+const row = s => `<td>${esc(s.slot_id)}</td><td data-label="สถานะ"><select name="status" aria-label="สถานะ">${options({available: 'ขาย', vacant: 'ให้เช่า', rented: 'มีผู้เช่า', error: 'ปิดซ่อม'}, s.status === 'sold_out' ? 'available' : s.status)}</select></td>
+  <td data-label="ชื่อสินค้า"><input name="name" aria-label="ชื่อสินค้า" maxlength="60" value="${esc(s.name ?? '')}"></td><td data-label="รูป"><select name="icon" aria-label="รูป">${options(ICONS, s.icon)}</select></td>
+  <td data-label="ราคา (บาท)"><input name="price" aria-label="ราคา" type="number" min="1" max="50000" step="1" value="${s.price ?? ''}"></td><td data-label="จำนวน"><input name="stock" aria-label="จำนวน" type="number" min="0" step="1" value="${s.stock_count}" data-was="${s.stock_count}"></td>
   <td><button type="button" class="btn">บันทึก</button> <span role="status"></span></td>`;
 async function loadShop() {
   const [slots, shop] = await Promise.all([getSlots(), getShop()]);
@@ -137,11 +180,12 @@ $('desk').addEventListener('click', async e => {
   if (!b) return;
   let note = null;
   if (b.dataset.do === 'no') {
-    note = prompt(b.hasAttribute('data-rental') ? 'บอกผู้เช่าว่าทำไมไม่ผ่าน ถ้าเงินเข้าแล้ว ต้องโอนคืนเอง' : 'บอกลูกค้าว่าทำไมไม่ผ่าน', 'ยอดเงินในสลิปไม่ตรงกับรายการ');
+    const rental = b.hasAttribute('data-rental');
+    note = await ask('สลิปไม่ผ่าน', rental ? 'ถ้าเงินเข้าแล้ว คุณต้องโอนคืนผู้เช่าเอง' : 'ลูกค้าจะเห็นเหตุผลนี้ และส่งสลิปใหม่ได้', rental ? 'เหตุผลที่แจ้งผู้เช่า' : 'เหตุผลที่แจ้งลูกค้า', {type: 'text', value: 'ยอดเงินในสลิปไม่ตรงกับรายการ'});
     if (note === null) return;
   }
   if (b.dataset.do === 'pay') {
-    note = prompt('โอนให้ผู้เช่าไปแล้วกี่บาท', b.dataset.max);
+    note = await ask('บันทึกเงินที่โอนแล้ว', `ค้างจ่าย ${baht(+b.dataset.max)} โอนในแอปธนาคารก่อน แล้วบันทึกที่นี่`, 'ยอดที่โอน (บาท)', {type: 'number', min: 1, max: b.dataset.max, step: 1, value: b.dataset.max});
     if (note === null) return;
   }
   b.disabled = true;

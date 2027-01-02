@@ -312,7 +312,7 @@ function createStep(canvas, step, icon) {
 
 /* ---------- Plans: the rack you rent ---------- */
 function createRack(canvas, total, icons) {
-  const cols = 4, rows = Math.ceil(total / cols), size = 1, gap = 1.12, root = new THREE.Group();
+  const cols = Math.min(4, total), rows = Math.ceil(total / cols), size = 1, gap = 1.12, root = new THREE.Group();
   const cells = Array.from({length: total}, (_, i) => {
     const cell = new THREE.Group();
     cell.position.set((i % cols - (cols - 1) / 2) * gap, ((rows - 1) / 2 - Math.floor(i / cols)) * gap, 0);

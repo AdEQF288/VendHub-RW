@@ -142,7 +142,9 @@ export const slipForm = `<label class="drop"><input type="file" id="slip" accept
   <p class="error" role="alert"></p>
   <button type="button" class="btn" data-do="slip" disabled>ส่งสลิป</button>
   <p class="fine">เจ้าของร้านเท่านั้นที่เห็นสลิป ใช้ตรวจการจ่ายเงินรายการนี้ รองรับ JPG, PNG, WebP ไม่เกิน 5 MB</p>`;
-export const payBox = (amount, phone) => `<div class="qr"><canvas id="qr" role="img" aria-label="QR PromptPay ยอด ${baht(amount)}"></canvas><p>พร้อมเพย์ ${phoneText(phone)}<br>${baht(amount)}</p></div>`;
+// QR, steps and slip upload; file is the name of the saved QR picture
+export const payGuide = (amount, phone, file) => `<div class="pay"><div class="qr"><canvas id="qr" role="img" aria-label="QR PromptPay ยอด ${baht(amount)}"></canvas><p>พร้อมเพย์ ${phoneText(phone)}<br>${baht(amount)}</p><a class="btn" id="saveQr" download="${file}.png">บันทึก QR</a></div>
+  <div class="guide"><ol class="steps"><li>สแกน QR ด้วยแอปธนาคาร ถ้าใช้มือถือเครื่องนี้ ให้บันทึก QR แล้วเปิดรูปในแอป</li><li>ตรวจยอดและชื่อผู้รับ แล้วโอน</li><li>ส่งรูปสลิปที่นี่</li></ol>${slipForm}</div></div>`;
 // Checks the chosen picture, shows it, and returns it only if it can be sent
 export function pickSlip(input, root) {
   const file = input.files[0], error = root.querySelector('.error');
